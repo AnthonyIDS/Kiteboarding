@@ -17,6 +17,8 @@
  *     done: { <row id>: { done, updated, by } } }
  * GET ...&action=mark&id=...&item=...&done=yes|no[&by=...]
  *   saves one Completed switch and returns { ok, id, record }
+ * GET ...&action=web&days=28&compare=prev
+ *   Google Analytics numbers for website.html (see website-analytics.gs)
  *
  * Apart from doGet, checkMarketing and the settings below, every global here
  * starts with "mkt" or "MKT_" so nothing collides with other scripts.
@@ -56,6 +58,11 @@ function doGet(e) {
     const tz = ss.getSpreadsheetTimeZone();
     if (p.action === 'mark') {
       return mktJson_(mktMark_(ss, tz, p));
+    }
+    if (p.action === 'web') {
+      // Website analytics page (website-analytics.gs, a separate file in this project).
+      return mktJson_(typeof webAnalytics_ === 'function' ? webAnalytics_(p)
+        : { ok: true, web: { error: 'Add the website-analytics.gs file to this Apps Script project.' } });
     }
     return mktJson_({
       ok: true,

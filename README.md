@@ -10,8 +10,9 @@ Google Sheet ("Lesson Requests" tab) ──► Apps Script web app (JSON) ──
 - **`apps-script/dashboard-api.gs`** is a reference copy of the script that serves the **Lesson Requests** tab as JSON. The live copy lives in Apps Script. It never changes the **Lesson Requests** tab, so the form that writes there keeps working. Team notes and **Jetski Needed** are saved on their own tab, **Dashboard Notes**, which the script creates the first time someone saves.
 - **`index.html`** is the whole dashboard: one static file with no build step.
 - **`marketing.html`** is the marketing dashboard (see [Marketing dashboard](#marketing-dashboard)). It has its own script, [`apps-script/marketing-api.gs`](apps-script/marketing-api.gs), which lives in the marketing spreadsheet, with its own web app URL and access key.
+- **`website.html`** is the website analytics report (see [Website analytics page](#website-analytics-page)), opened from the **Website analytics** tab on the marketing page. Its numbers come from Google Analytics through [`apps-script/website-analytics.gs`](apps-script/website-analytics.gs), a file in the same marketing script.
 
-To preview with sample data, open `index.html?demo` or `marketing.html?demo`.
+To preview with sample data, open `index.html?demo`, `marketing.html?demo` or `website.html?demo`.
 
 ## Setup
 
@@ -134,6 +135,35 @@ The page remembers the marketing key separately from the team key, so each page 
 **YouTube channel on a different Google account:** share the marketing spreadsheet with that account as an editor. Sign in to Google as that account, open the spreadsheet, click **Extensions → Apps Script**, pick **setupYouTubeSync** and click **Run**. From then on YouTube syncs as that account, and the main sync only does the website.
 
 No new deployment is needed: the dashboard already reads every row of Monthly Numbers. If the log says there are several Analytics properties, put the right number in `SYNC_GA4_PROPERTY_ID` and run `syncAnalytics`.
+
+## Website analytics page
+
+`website.html` is a Google Analytics report for the website, laid out like an agency's monthly report. Open it from the **Website analytics** tab at the top of the marketing page (it uses the same marketing key). Pick a period (7, 28 or 90 days, or 12 months) and what to compare it with (the period before, the same days last year, or nothing). Sections:
+
+1. **Executive summary**: plain-English takeaways, such as what grew, what dropped, which channel converts best, and quick wins.
+2. **Key numbers**: users, new users, sessions, page views, engagement rate, average session time, key events (leads) and conversion rate, each with its change and a small trend line.
+3. **Traffic over time**: a day-by-day (or month-by-month) chart against the comparison period. Hover for each day.
+4. **Acquisition**: channels (Google, direct, social, ...) as a donut and a table with engagement and conversion rate, the conversion funnel, and the top source / medium list.
+5. **Behavior**: top pages, landing pages (weak ones are flagged), and leads by key event plus other interactions.
+6. **Audience**: devices, new vs returning visitors, top cities (Tampa Bay highlighted) and countries, and a day-by-hour chart of when people visit.
+7. **What the numbers mean**: a short glossary.
+
+**Print / PDF** saves the whole report as a PDF. Until the script below is set up, the page shows clearly labeled sample numbers. To preview it with sample data any time, open `website.html?demo`.
+
+### Set up the website analytics script
+
+This adds one file to the marketing spreadsheet's Apps Script and updates one. It uses the Google Analytics connection that the YouTube and website sync already has, so do the steps signed in as the same Google account (the one Site Kit is connected to).
+
+1. Open the **2025/ 26 KSP - Marketing** spreadsheet and click **Extensions → Apps Script**.
+2. Click **+** next to **Files**, pick **Script**, and name it `website-analytics`.
+3. Open [`apps-script/website-analytics.gs`](apps-script/website-analytics.gs) on GitHub, click **Copy raw file**, paste it into the new file, and click **Save**.
+4. Open the existing **marketing-api** file. Copy your key from the line `const MARKETING_KEY = '...';` somewhere safe. Then select everything in the file, paste the new [`apps-script/marketing-api.gs`](apps-script/marketing-api.gs) over it, type your key back between the quotes, and click **Save**.
+5. Check **Services** on the left lists **AnalyticsData**. If it doesn't, click **+**, pick **Google Analytics Data API**, and click **Add**.
+6. Pick **checkWebsiteAnalytics** in the toolbar and click **Run**. Allow access if Google asks. The **Execution log** shows your Analytics property and last 28 days' visits.
+7. Click **Deploy → Manage deployments**, click the pencil (edit), set **Version** to **New version**, and click **Deploy**. The URL stays the same.
+8. Open the marketing page, click **Website analytics**, and press **Refresh**.
+
+**Leads:** the lead numbers count Google Analytics *key events*. If the page says there are none, open Google Analytics → **Admin → Events** and switch on **Mark as key event** for the actions that matter (for example the booking form or a phone click).
 
 ## Updating the script (after a change to `dashboard-api.gs`)
 
