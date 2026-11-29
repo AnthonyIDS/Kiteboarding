@@ -377,6 +377,11 @@
     </div>
   </header>
 
+  <nav class="page-tabs" aria-label="Marketing pages">
+    <a href="marketing.html" aria-current="page">Overview</a>
+    <a href="website.html" id="web-tab">Website analytics</a>
+  </nav>
+
   <div class="banner" id="demo-banner" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
     <span>Demo mode: this is sample data, not your real spreadsheet.</span>
@@ -1249,6 +1254,7 @@
     $('demo-banner').hidden = false;
     $('lock-btn').hidden = true; // nothing to lock in demo mode
     $('team-link').href = './?demo';
+    $('web-tab').href = 'website.html?demo';
   }
   if (!DEMO && !getKey()) showGate();
   else { $('app').hidden = false; load(); }

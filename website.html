@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<title>KSP Website Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f1f4f8;
+    --border: #e2e7ee;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #0e7490;
+    --accent-hover: #0b5f76;
+    --accent-soft: #e2f3f7;
+    --on-accent: #ffffff;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 20px rgba(15, 23, 42, .05);
+    --radius: 14px;
+    --info: #1d4ed8;   --info-soft: #dbeafe;
+    --ok: #15803d;     --ok-soft: #dcfce7;
+    --warn: #b45309;   --warn-soft: #fef3c7;
+    --danger: #b91c1c; --danger-soft: #fee2e2;
+    --neutral: #475569; --neutral-soft: #e9edf2;
+    /* Instructor colors */
+    --green: #15803d;  --green-soft: #dcfce7;
+    --blue: #1d4ed8;   --blue-soft: #dbeafe;
+    --purple: #7e22ce; --purple-soft: #f3e8ff;
+    --orange: #c2410c; --orange-soft: #ffedd5;
+    --pink: #be185d;   --pink-soft: #fce7f3;
+    --teal: #0f766e;   --teal-soft: #ccfbf1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220;
+      --surface: #111a2b;
+      --surface-2: #17223a;
+      --border: #24324d;
+      --text: #e6edf6;
+      --muted: #91a3bb;
+      --accent: #22b5cc;
+      --accent-hover: #47c6da;
+      --accent-soft: rgba(34, 181, 204, .14);
+      --on-accent: #062029;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+      --info: #93c5fd;   --info-soft: rgba(59, 130, 246, .18);
+      --ok: #86efac;     --ok-soft: rgba(34, 197, 94, .16);
+      --warn: #fcd34d;   --warn-soft: rgba(245, 158, 11, .16);
+      --danger: #fca5a5; --danger-soft: rgba(239, 68, 68, .16);
+      --neutral: #cbd5e1; --neutral-soft: rgba(148, 163, 184, .16);
+      --green: #86efac;  --green-soft: rgba(34, 197, 94, .18);
+      --blue: #93c5fd;   --blue-soft: rgba(59, 130, 246, .2);
+      --purple: #d8b4fe; --purple-soft: rgba(168, 85, 247, .2);
+      --orange: #fdba74; --orange-soft: rgba(249, 115, 22, .18);
+      --pink: #f9a8d4;   --pink-soft: rgba(236, 72, 153, .18);
+      --teal: #5eead4;   --teal-soft: rgba(20, 184, 166, .18);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 36px; padding: 0 14px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--text);
+    font-weight: 500; cursor: pointer; white-space: nowrap;
+    transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn svg { width: 16px; height: 16px; }
+  .btn.is-loading svg { animation: spin .8s linear infinite; }
+  .btn-icon { width: 36px; padding: 0; justify-content: center; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Key gate */
+  .gate { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+  .gate-card {
+    width: 100%; max-width: 380px; padding: 28px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; box-shadow: var(--shadow);
+  }
+  .gate-card h1 { margin: 16px 0 4px; font-size: 20px; letter-spacing: -.01em; }
+  .gate-card p { margin: 0 0 18px; color: var(--muted); }
+  .gate-card label { display: block; font-weight: 500; margin-bottom: 6px; }
+  .gate-card .btn { width: 100%; justify-content: center; margin-top: 12px; height: 40px; }
+  .gate-error { color: var(--danger); margin-top: 10px; min-height: 1.5em; }
+  .field {
+    width: 100%; height: 40px; padding: 0 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--text);
+  }
+
+  /* Header */
+  .logo {
+    width: 40px; height: 40px; flex: none; border-radius: 11px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #0e7490, #22b5cc); color: #fff;
+  }
+  .logo svg { width: 22px; height: 22px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 20px; line-height: 1.2; letter-spacing: -.015em; }
+  .brand-sub { color: var(--muted); font-size: 13px; }
+  .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .banner {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 14px; margin-bottom: 16px; border-radius: 12px;
+    background: var(--warn-soft); color: var(--warn); font-weight: 500;
+  }
+  .banner.error { background: var(--danger-soft); color: var(--danger); }
+  .banner svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+
+  /* KPIs */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px 18px; min-width: 0;
+  }
+  .kpi-label { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .kpi-value { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; overflow-wrap: anywhere; }
+  .kpi-accent .kpi-value { color: var(--accent); }
+
+  /* Panels */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); min-width: 0; display: flex; flex-direction: column;
+    margin-bottom: 20px;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 16px 18px 12px;
+  }
+  .panel-head h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.005em; }
+  .count { color: var(--muted); font-weight: 500; font-size: 13px; margin-left: 6px; }
+  .filters { display: flex; gap: 10px; padding: 0 18px 12px; }
+  .search { position: relative; flex: 1; min-width: 0; }
+  .search svg { position: absolute; left: 12px; top: 11px; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+  .search .field { height: 38px; padding-left: 36px; background: var(--surface-2); border-color: transparent; }
+  .search .field:focus { background: var(--surface); border-color: var(--border); }
+  .status-filter { height: 38px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: var(--surface-2); color: var(--text); max-width: 45%; }
+  .panel-body { padding: 0 18px 18px; min-width: 0; }
+  .empty { color: var(--muted); padding: 24px 0; text-align: center; }
+  .note-error { color: var(--danger); padding: 16px 0; }
+  .pill {
+    flex: none; display: inline-block; padding: 2px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; background: var(--neutral-soft); color: var(--neutral);
+  }
+  .pill.info { background: var(--info-soft); color: var(--info); }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.danger { background: var(--danger-soft); color: var(--danger); }
+  .footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 8px 0 24px; }
+
+
+  /* Toolbar */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .toolbar label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; }
+  .toolbar select, .panel-head select {
+    height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--text); max-width: 220px;
+  }
+  .panel-head select { height: 32px; }
+  .toolbar .source { margin-left: auto; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .section-title { margin: 4px 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .two > .panel { margin-bottom: 20px; }
+  .hint { color: var(--muted); font-size: 13px; padding: 0 18px 12px; margin: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { background: var(--surface-2); font-weight: 600; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: var(--surface-2); }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+
+  @media (max-width: 960px) {
+    .two, .three { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 16px; }
+    .kpis { gap: 10px; margin-bottom: 16px; }
+    .kpi { padding: 12px 14px; }
+    .panel, .two > .panel { margin-bottom: 16px; }
+    .panel-head { padding: 14px 14px 10px; }
+    .panel-body { padding: 0 14px 14px; }
+    .hint { padding: 0 14px 10px; }
+    .brand h1 { font-size: 17px; }
+    .actions { width: 100%; }
+    .actions .updated { flex: 1; }
+    .toolbar label { flex: 1 1 100%; justify-content: space-between; }
+    .toolbar select { width: 62%; max-width: none; }
+    .toolbar .source { margin-left: 0; width: 100%; }
+  }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body class="wa">
+
+<!-- Key gate (same marketing key as the marketing page) -->
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="gate-form" autocomplete="off">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 20 9l-8 7-8-7 8-7Z"/><path d="M12 16c0 2-1 4-3 6"/></svg>
+    </div>
+    <h1>Website analytics</h1>
+    <p>Kiteboarding St. Petersburg. Enter the marketing access key to continue.</p>
+    <label for="gate-key">Access key</label>
+    <input class="field" id="gate-key" type="password" autocomplete="current-password" required>
+    <button class="btn btn-primary" type="submit">Unlock</button>
+    <div class="gate-error" id="gate-error" role="alert"></div>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 20 9l-8 7-8-7 8-7Z"/><path d="M12 16c0 2-1 4-3 6"/></svg>
+      </div>
+      <div>
+        <h1>Kiteboarding St. Petersburg</h1>
+        <div class="brand-sub">Website analytics report</div>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="brand-sub updated" id="updated"></span>
+      <a class="btn" href="./" id="team-link">Team dashboard</a>
+      <button class="btn" type="button" id="print-btn" title="Print this report or save it as a PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+        Print / PDF
+      </button>
+      <button class="btn" type="button" id="refresh-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        Refresh
+      </button>
+      <button class="btn" type="button" id="lock-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Lock
+      </button>
+    </div>
+  </header>
+
+  <nav class="page-tabs" aria-label="Marketing pages">
+    <a href="marketing.html" id="overview-tab">Overview</a>
+    <a href="website.html" aria-current="page">Website analytics</a>
+  </nav>
+
+  <div class="banner" id="demo-banner" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+    <span id="demo-text">Sample data: these are made-up numbers to show the layout, not your real website.</span>
+  </div>
+  <div class="banner error" id="error-banner" role="alert" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+    <span id="error-text"></span>
+  </div>
+
+  <div class="toolbar">
+    <label>Period
+      <select id="days">
+        <option value="7">Last 7 days</option>
+        <option value="28" selected>Last 28 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="365">Last 12 months</option>
+      </select>
+    </label>
+    <label>Compare to
+      <select id="compare">
+        <option value="prev" selected>Previous period</option>
+        <option value="year">Same period last year</option>
+        <option value="none">No comparison</option>
+      </select>
+    </label>
+    <span class="live" id="live" hidden><i></i><span id="live-text"></span></span>
+    <span class="source period" id="period"></span>
+  </div>
+
+  <!-- 1. Executive summary -->
+  <section class="panel" aria-labelledby="sum-h">
+    <div class="panel-head"><h2 id="sum-h">Executive summary</h2><span class="count">What changed, and what to do about it</span></div>
+    <div class="panel-body"><ul class="insights" id="insights"></ul></div>
+  </section>
+
+  <!-- 2. KPIs -->
+  <h2 class="section-title">Key numbers</h2>
+  <section class="kpis" id="kpis" aria-label="Key numbers"></section>
+
+  <!-- 3. Traffic trend -->
+  <section class="panel" aria-labelledby="trend-h">
+    <div class="panel-head"><h2 id="trend-h">Traffic over time</h2>
+      <select id="trend-metric" aria-label="Chart metric">
+        <option value="sessions">Sessions</option>
+        <option value="totalUsers">Users</option>
+        <option value="newUsers">New users</option>
+        <option value="screenPageViews">Page views</option>
+        <option value="keyEvents">Key events (leads)</option>
+      </select></div>
+    <div class="hint" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <span id="trend-sub">Is traffic growing? Hover the chart for each day.</span><span class="legend" id="trend-legend"></span></div>
+    <div class="panel-body"><div class="lc" id="trend"></div></div>
+  </section>
+
+  <!-- 4. Acquisition -->
+  <h2 class="section-title">Acquisition: where visitors come from</h2>
+  <div class="two">
+    <section class="panel" aria-labelledby="ch-h">
+      <div class="panel-head"><h2 id="ch-h">Channels</h2><span class="count">Share of sessions</span></div>
+      <p class="hint">Organic Search is Google, Direct is people typing the address, Organic Social is Instagram, Facebook and the like.</p>
+      <div class="panel-body"><div id="channels"></div></div>
+    </section>
+    <section class="panel" aria-labelledby="fun-h">
+      <div class="panel-head"><h2 id="fun-h">Conversion funnel</h2><span class="count" id="fun-sub"></span></div>
+      <p class="hint">How many visits turn into real interest and then a lead (a key event, such as a booking form or a call).</p>
+      <div class="panel-body"><ul class="wfun" id="funnel"></ul></div>
+    </section>
+  </div>
+  <section class="panel" aria-labelledby="ch-t-h">
+    <div class="panel-head"><h2 id="ch-t-h">Channel performance</h2><span class="count">Quality, not just quantity</span></div>
+    <div class="panel-body"><div id="ch-table"></div></div>
+  </section>
+  <section class="panel" aria-labelledby="src-h">
+    <div class="panel-head"><h2 id="src-h">Top sources</h2><span class="count">Source / medium</span></div>
+    <p class="hint">The exact sites and campaigns sending visitors, like google / organic or instagram.com / referral.</p>
+    <div class="panel-body"><div id="sources"></div></div>
+  </section>
+
+  <!-- 5. Behaviour -->
+  <h2 class="section-title">Behavior: what visitors do</h2>
+  <section class="panel" aria-labelledby="pg-h">
+    <div class="panel-head"><h2 id="pg-h">Top pages</h2><span class="count">By page views</span></div>
+    <div class="panel-body"><div id="pages"></div></div>
+  </section>
+  <section class="panel" aria-labelledby="lp-h">
+    <div class="panel-head"><h2 id="lp-h">Landing pages</h2><span class="count">The first page of each visit</span></div>
+    <p class="hint">Your front doors. A busy landing page with low engagement is the quickest win: improve its first screen and call to action.</p>
+    <div class="panel-body"><div id="landing"></div></div>
+  </section>
+  <section class="panel" aria-labelledby="ev-h">
+    <div class="panel-head"><h2 id="ev-h">Leads and key events</h2><span class="count" id="ev-sub"></span></div>
+    <div class="panel-body"><div id="events"></div></div>
+  </section>
+
+  <!-- 6. Audience -->
+  <h2 class="section-title">Audience: who visits</h2>
+  <div class="two">
+    <section class="panel" aria-labelledby="dev-h">
+      <div class="panel-head"><h2 id="dev-h">Devices</h2><span class="count">Share of sessions</span></div>
+      <div class="panel-body"><div id="devices"></div></div>
+    </section>
+    <section class="panel" aria-labelledby="nr-h">
+      <div class="panel-head"><h2 id="nr-h">New and returning visitors</h2></div>
+      <div class="panel-body"><div id="usertypes"></div></div>
+    </section>
+  </div>
+  <div class="two">
+    <section class="panel" aria-labelledby="city-h">
+      <div class="panel-head"><h2 id="city-h">Top cities</h2><span class="count">Users</span></div>
+      <p class="hint">Gold bars are the Tampa Bay area, the people most likely to book a lesson.</p>
+      <div class="panel-body"><div id="cities"></div></div>
+    </section>
+    <section class="panel" aria-labelledby="ctry-h">
+      <div class="panel-head"><h2 id="ctry-h">Top countries</h2><span class="count">Users</span></div>
+      <div class="panel-body"><div id="countries"></div></div>
+    </section>
+  </div>
+  <section class="panel" aria-labelledby="heat-h">
+    <div class="panel-head"><h2 id="heat-h">When people visit</h2><span class="count" id="heat-sub"></span></div>
+    <p class="hint">Sessions by day and hour. Post on social and send emails just before the busy times.</p>
+    <div class="panel-body"><div id="heat"></div></div>
+  </section>
+
+  <!-- 7. Glossary -->
+  <section class="panel" aria-labelledby="gl-h">
+    <div class="panel-head"><h2 id="gl-h">What the numbers mean</h2></div>
+    <div class="panel-body">
+      <dl class="glossary">
+        <div><dt>Users</dt><dd>Different people (devices) who visited.</dd></div>
+        <div><dt>Sessions</dt><dd>Visits. One person can visit several times.</dd></div>
+        <div><dt>Engagement rate</dt><dd>Share of visits that lasted over 10 seconds, saw 2+ pages, or led to a key event. Higher is better.</dd></div>
+        <div><dt>Key events (leads)</dt><dd>Actions you marked as important in Google Analytics, such as a booking form, a call or an email click.</dd></div>
+        <div><dt>Conversion rate</dt><dd>Share of visits with at least one key event.</dd></div>
+        <div><dt>Bounce rate</dt><dd>Share of visits that were not engaged. Lower is better.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="footer" id="footer">Numbers come from Google Analytics through the marketing script. They refresh about every 30 minutes; press Refresh for the latest.</div>
+</div>
+
+<div class="wa-tip" id="tip" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Same web app as the marketing page (marketing-api.gs + website-analytics.gs, ends in /exec).
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxsFLnv4SUfJvNwkQfbvG0V1Eo__Z5M4yL0XMmE9KEchnKE_q5oWsYKqckhvj_6cUaX0w/exec';
+  const KEY_STORAGE = 'ksp-marketing-key'; // shared with marketing.html, so the key is asked once
+
+  const params = new URLSearchParams(location.search);
+  const API_READY = /^https:\/\/\S+$/.test(API_URL.trim());
+  const DEMO = params.has('demo') || !API_READY;
+  const DAY_MS = 864e5;
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const COLORS = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7', '--s8'];
+  // Colors follow the channel or device, never its rank, so they don't move between periods.
+  const CHANNEL_SLOT = { 'Organic Search': 0, 'Direct': 1, 'Organic Social': 2, 'Referral': 3, 'Paid Search': 4,
+    'Email': 5, 'Organic Video': 6, 'Paid Social': 7 };
+  const DEVICE_SLOT = { mobile: 0, desktop: 1, tablet: 2 };
+  const LOCAL = ['st. petersburg', 'saint petersburg', 'tampa', 'clearwater', 'largo', 'pinellas park', 'dunedin',
+    'seminole', 'palm harbor', 'tarpon springs', 'brandon', 'riverview', 'bradenton', 'gulfport', 'treasure island',
+    'st. pete beach', 'madeira beach', 'oldsmar', 'safety harbor', 'lutz', 'wesley chapel', 'new port richey',
+    'apollo beach', 'ruskin', 'sarasota', 'odessa', 'land o\' lakes', 'temple terrace', 'holiday', 'indian rocks beach'];
+
+  const $ = (id) => document.getElementById(id);
+  const state = { days: 28, compare: 'prev', metric: 'sessions', web: null, m: null, loading: false, showPages: 10 };
+  let memKey = '';
+
+  const keyStore = {
+    get() { try { return localStorage.getItem(KEY_STORAGE) || ''; } catch (e) { return ''; } },
+    set(v) { try { localStorage.setItem(KEY_STORAGE, v); } catch (e) { /* private mode */ } },
+    clear() { try { localStorage.removeItem(KEY_STORAGE); } catch (e) { /* ignore */ } }
+  };
+  const getKey = () => memKey || keyStore.get();
+
+  // ---------- Formatting ----------
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  }
+  const pad = (n) => String(n).padStart(2, '0');
+  const int = (n) => Math.round(n || 0).toLocaleString('en-US');
+  function compact(n) {
+    n = n || 0;
+    if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (Math.abs(n) >= 1e4) return Math.round(n / 1e3) + 'k';
+    if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'k';
+    return int(n);
+  }
+  const pct = (r, d) => (r == null || isNaN(r) ? '–' : (r * 100).toFixed(d == null ? 1 : d) + '%');
+  function dur(sec) {
+    sec = Math.round(sec || 0);
+    return Math.floor(sec / 60) + 'm ' + pad(sec % 60) + 's';
+  }
+  const ratio = (a, b) => (b ? a / b : 0);
+  function fmt(kind, v) {
+    if (kind === 'pct') return pct(v);
+    if (kind === 'dur') return dur(v);
+    return int(v);
+  }
+  const ymd = (d) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+  const parseYmd = (s) => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, s.length > 6 ? +s.slice(6, 8) : 1);
+  const isoDate = (s) => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+  const fmtDay = (d, year) => MONTHS[d.getMonth()] + ' ' + d.getDate() + (year ? ', ' + d.getFullYear() : '');
+  const fmtMonth = (d) => MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+
+  /** Change between two numbers, as { cls, text }. Rates change by points; lower-is-better flips the color. */
+  function change(cur, prev, opts) {
+    opts = opts || {};
+    if (prev == null || cur == null || (!prev && !opts.points)) return null;
+    let d, text;
+    if (opts.points) { d = (cur - prev) * 100; text = (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + ' pts'; }
+    else { d = (cur - prev) / prev * 100; text = (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(Math.abs(d) < 10 ? 1 : 0) + '%'; }
+    let cls = Math.abs(d) < 0.5 ? 'flat' : (d > 0) !== !!opts.lowerIsBetter ? 'up' : 'down';
+    return { cls, text, d };
+  }
+  const chgCell = (c) => c ? '<span class="chg ' + (c.cls === 'flat' ? '' : c.cls) + '">' + (c.cls === 'up' ? '▲ ' : c.cls === 'down' ? '▼ ' : '') + c.text + '</span>' : '<span class="chg">–</span>';
+
+  // ---------- Turning the API's reports into a model ----------
+  function rep(name) {
+    const r = state.web && state.web.reports && state.web.reports[name];
+    return r && !r.error && r.rows ? r : null;
+  }
+  /** Rows as objects: { key: [dims], cur: { metric: n }, prev: { metric: n } | null } */
+  function rows(name) {
+    const r = rep(name);
+    if (!r) return [];
+    const obj = (arr) => {
+      if (!arr) return null;
+      const o = {};
+      r.metrics.forEach((m, i) => { o[m] = +arr[i] || 0; });
+      return o;
+    };
+    return r.rows.map((x) => ({ key: x.k, cur: obj(x.cur), prev: obj(x.prev) }));
+  }
+  const zero = (metrics) => metrics.reduce((o, m) => (o[m] = 0, o), {});
+
+  function buildModel() {
+    const w = state.web;
+    const hasPrev = w.compare !== 'none';
+    const totalsRow = rows('totals')[0] || { cur: null, prev: null };
+    const m = { hasPrev, T: totalsRow.cur, P: hasPrev ? totalsRow.prev : null };
+
+    // Trend: fill every day (or month) of each range, so days with no visits show as 0.
+    const tr = rep('trend');
+    const trows = rows('trend');
+    const metrics = tr ? tr.metrics : [];
+    const byMonth = w.trendBy === 'month';
+    function series(range, which) {
+      if (!range) return [];
+      const map = {};
+      trows.forEach((r) => { if (r[which]) map[r.key[0]] = r[which]; });
+      const out = [];
+      const start = isoDate(range.start), end = isoDate(range.end);
+      if (byMonth) {
+        for (let d = new Date(start.getFullYear(), start.getMonth(), 1); d <= end; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+          const k = ymd(d).slice(0, 6);
+          out.push({ date: d, k, v: map[k] || zero(metrics) });
+        }
+      } else {
+        for (let d = start; d <= end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+          const k = ymd(d);
+          out.push({ date: d, k, v: map[k] || zero(metrics) });
+        }
+      }
+      return out;
+    }
+    m.trend = series(w.range, 'cur');
+    m.trendPrev = hasPrev ? series(w.prevRange, 'prev') : [];
+    m.hasTrend = !!tr;
+
+    // Channels: top 7 by name, the rest folded into "Other".
+    const ch = rows('channels').filter((r) => r.cur).sort((a, b) => b.cur.sessions - a.cur.sessions);
+    const chPrevOnly = rows('channels').filter((r) => !r.cur);
+    m.channels = ch.map((r) => ({ name: r.key[0] || '(not set)', cur: r.cur, prev: r.prev }));
+    m.channelsLost = chPrevOnly.map((r) => r.key[0]);
+
+    m.sources = rows('sources').filter((r) => r.cur).sort((a, b) => b.cur.sessions - a.cur.sessions)
+      .map((r) => ({ name: r.key[0], cur: r.cur, prev: r.prev }));
+
+    // Pages: GA splits a page by title; keep each path once, with its most-viewed title.
+    const pages = {};
+    rows('pages').forEach((r) => {
+      const path = r.key[0], title = r.key[1];
+      const p = pages[path] || (pages[path] = { path, title: '', best: -1, cur: zero(['screenPageViews', 'activeUsers', 'userEngagementDuration', 'keyEvents']), prev: null });
+      if (r.cur) {
+        if (r.cur.screenPageViews > p.best) { p.best = r.cur.screenPageViews; p.title = title; }
+        Object.keys(r.cur).forEach((k) => { p.cur[k] += r.cur[k]; });
+      }
+      if (r.prev) {
+        p.prev = p.prev || zero(Object.keys(r.prev));
+        Object.keys(r.prev).forEach((k) => { p.prev[k] += r.prev[k]; });
+        if (!p.title) p.title = title;
+      }
+    });
+    m.pages = Object.values(pages).filter((p) => p.cur.screenPageViews > 0).sort((a, b) => b.cur.screenPageViews - a.cur.screenPageViews);
+
+    m.landing = rows('landing').filter((r) => r.cur && r.key[0] !== '(not set)').sort((a, b) => b.cur.sessions - a.cur.sessions)
+      .map((r) => ({ path: r.key[0], cur: r.cur, prev: r.prev }));
+    m.devices = rows('devices').filter((r) => r.cur).sort((a, b) => b.cur.sessions - a.cur.sessions)
+      .map((r) => ({ name: r.key[0], cur: r.cur, prev: r.prev }));
+    m.userTypes = rows('userTypes').filter((r) => r.cur && /^(new|returning)$/.test(r.key[0]))
+      .map((r) => ({ name: r.key[0], cur: r.cur, prev: r.prev }));
+    m.events = rows('events').filter((r) => r.cur).map((r) => ({ name: r.key[0], cur: r.cur, prev: r.prev }));
+    m.countries = rows('countries').filter((r) => r.cur && r.key[0] !== '(not set)').sort((a, b) => b.cur.totalUsers - a.cur.totalUsers)
+      .map((r) => ({ name: r.key[0], cur: r.cur, prev: r.prev }));
+    m.cities = rows('cities').filter((r) => r.cur && r.key[0] !== '(not set)').sort((a, b) => b.cur.totalUsers - a.cur.totalUsers)
+      .map((r) => ({ name: r.key[0], region: r.key[1], country: r.key[2], users: r.cur.totalUsers, local: LOCAL.indexOf(r.key[0].toLowerCase()) >= 0 }));
+
+    const heat = DOW.map(() => new Array(24).fill(0));
+    let heatAny = false;
+    rows('heat').forEach((r) => {
+      const d = +r.key[0], h = +r.key[1];
+      if (r.cur && heat[d] && h >= 0 && h < 24) { heat[d][h] += r.cur.sessions; heatAny = true; }
+    });
+    m.heat = heatAny ? heat : null;
+    return m;
+  }
+
+  // ---------- Rendering ----------
+  function color(slotMap, name, i) {
+    const s = slotMap[name] != null ? slotMap[name] : slotMap[String(name).toLowerCase()];
+    return s != null ? 'var(' + COLORS[s] + ')' : 'var(--s-other)';
+  }
+  function empty(msg) { return '<div class="empty">' + esc(msg) + '</div>'; }
+  function missing(name) {
+    const r = state.web && state.web.reports && state.web.reports[name];
+    return empty(r && r.error ? 'Google Analytics could not load this: ' + r.error : 'No data for this period yet.');
+  }
+  function tipAttr(html) { return ' data-tip="' + esc(html) + '"'; }
+
+  function render() {
+    const w = state.web, m = state.m;
+    const s = isoDate(w.range.start), e = isoDate(w.range.end);
+    let period = '<b>' + fmtDay(s, s.getFullYear() !== e.getFullYear()) + ' – ' + fmtDay(e, true) + '</b>';
+    if (m.hasPrev && w.prevRange) {
+      const ps = isoDate(w.prevRange.start), pe = isoDate(w.prevRange.end);
+      period += ' vs ' + fmtDay(ps, ps.getFullYear() !== pe.getFullYear()) + ' – ' + fmtDay(pe, true);
+    }
+    $('period').innerHTML = period;
+    $('live').hidden = w.live == null;
+    $('live-text').textContent = (w.live || 0) + (w.live === 1 ? ' visitor' : ' visitors') + ' on the site now';
+    if (w.generated) {
+      const g = new Date(w.generated);
+      $('updated').textContent = isNaN(g) ? '' : 'Updated ' + g.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+    $('trend-sub').textContent = w.trendBy === 'month' ? 'Is traffic growing? Hover the chart for each month.' : 'Is traffic growing? Hover the chart for each day.';
+    renderKpis(); renderTrend(); renderChannels(); renderFunnel(); renderChannelTable(); renderSources();
+    renderPages(); renderLanding(); renderEvents(); renderDevices(); renderUserTypes(); renderGeo(); renderHeat();
+    renderInsights();
+  }
+
+  function sparkPath(vals, w, h) {
+    if (vals.length < 2) return '';
+    const max = Math.max(...vals, 1);
+    return vals.map((v, i) => (i ? 'L' : 'M') + (i / (vals.length - 1) * w).toFixed(1) + ' ' + (h - 2 - v / max * (h - 4)).toFixed(1)).join(' ');
+  }
+
+  function renderKpis() {
+    const m = state.m, T = m.T, P = m.P;
+    if (!T) { $('kpis').innerHTML = '<div class="kpi" style="grid-column:1/-1">' + missing('totals') + '</div>'; return; }
+    const tiles = [
+      { label: 'Users', v: T.totalUsers, p: P && P.totalUsers, spark: 'totalUsers', accent: true },
+      { label: 'New users', v: T.newUsers, p: P && P.newUsers, spark: 'newUsers' },
+      { label: 'Sessions', v: T.sessions, p: P && P.sessions, spark: 'sessions' },
+      { label: 'Page views', v: T.screenPageViews, p: P && P.screenPageViews, spark: 'screenPageViews', sub: (ratio(T.screenPageViews, T.sessions)).toFixed(1) + ' per session' },
+      { label: 'Engagement rate', v: T.engagementRate, p: P && P.engagementRate, kind: 'pct', points: true, sub: int(T.engagedSessions) + ' engaged sessions' },
+      { label: 'Avg. session time', v: T.averageSessionDuration, p: P && P.averageSessionDuration, kind: 'dur', sub: 'Bounce rate ' + pct(T.bounceRate) },
+      { label: 'Key events (leads)', v: T.keyEvents, p: P && P.keyEvents, spark: 'keyEvents', accent: true },
+      { label: 'Conversion rate', v: T.sessionKeyEventRate, p: P && P.sessionKeyEventRate, kind: 'pct', points: true, sub: 'Visits with a key event' }
+    ];
+    $('kpis').innerHTML = tiles.map((t) => {
+      const c = m.hasPrev ? change(t.v, t.p, { points: t.points }) : null;
+      const vals = t.spark && m.hasTrend ? m.trend.map((x) => x.v[t.spark] || 0) : [];
+      const spark = vals.length > 1 ? '<svg class="spark" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="' +
+        sparkPath(vals, 100, 34) + '" fill="none" stroke="var(--line-cur)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>' : '';
+      return '<div class="kpi' + (t.accent ? ' kpi-accent' : '') + '"><div class="kpi-label">' + esc(t.label) + '</div>' +
+        '<div class="kpi-value">' + fmt(t.kind, t.v) + '</div>' +
+        '<div class="kpi-foot">' + (c ? '<span class="delta ' + c.cls + '">' + (c.cls === 'up' ? '▲' : c.cls === 'down' ? '▼' : '•') + ' ' + c.text + '</span>' : '<span></span>') +
+        '<span>' + (m.hasPrev && t.p != null ? 'was ' + fmt(t.kind, t.p) : esc(t.sub || '')) + '</span></div>' +
+        (t.sub && m.hasPrev ? '<div class="kpi-sub">' + esc(t.sub) + '</div>' : '') + spark + '</div>';
+    }).join('');
+  }
+
+  function niceMax(n) {
+    if (n <= 0) return 4;
+    const p = Math.pow(10, Math.floor(Math.log10(n)));
+    const f = n / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  }
+
+  function renderTrend() {
+    const m = state.m, el = $('trend');
+    if (!m.hasTrend) { el.innerHTML = missing('trend'); $('trend-legend').innerHTML = ''; return; }
+    const key = state.metric;
+    const cur = m.trend.map((x) => x.v[key] || 0);
+    const prev = m.trendPrev.slice(0, cur.length).map((x) => x.v[key] || 0);
+    const W = 1000, H = 280, L = 44, R = 8, Tp = 10, B = 26;
+    const max = niceMax(Math.max(...cur, ...prev, 1));
+    const n = cur.length;
+    const x = (i) => L + (n > 1 ? i / (n - 1) : 0.5) * (W - L - R);
+    const y = (v) => Tp + (1 - v / max) * (H - Tp - B);
+    const line = (vals) => vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+    let grid = '', axis = '';
+    for (let g = 0; g <= 4; g++) {
+      const v = max * g / 4;
+      grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>';
+      axis += '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + compact(v) + '</text>';
+    }
+    const ticks = Math.min(n, el.clientWidth && el.clientWidth < 600 ? 4 : 7);
+    for (let t = 0; t < ticks; t++) {
+      const i = ticks > 1 ? Math.round(t * (n - 1) / (ticks - 1)) : 0;
+      const d = m.trend[i].date;
+      const lbl = state.web.trendBy === 'month' ? MONTHS[d.getMonth()] + (d.getMonth() === 0 || t === 0 ? ' ' + String(d.getFullYear()).slice(2) : '') : fmtDay(d);
+      axis += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="' + (t === 0 ? 'start' : t === ticks - 1 ? 'end' : 'middle') + '">' + esc(lbl) + '</text>';
+    }
+    const area = line(cur) + ' L' + x(n - 1) + ' ' + y(0) + ' L' + x(0) + ' ' + y(0) + ' Z';
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc($('trend-metric').selectedOptions[0].text) + ' over time">' +
+      '<defs><linearGradient id="wa-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4fd8ff" stop-opacity=".28"/><stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/></linearGradient></defs>' +
+      '<g class="grid">' + grid + '</g><path class="area" d="' + area + '"/>' +
+      (prev.length ? '<path class="prev" d="' + line(prev) + '" vector-effect="non-scaling-stroke"/>' : '') +
+      '<path class="cur" d="' + line(cur) + '" vector-effect="non-scaling-stroke"/>' +
+      '<line class="cross" id="cross" x1="0" x2="0" y1="' + Tp + '" y2="' + (H - B) + '" visibility="hidden" vector-effect="non-scaling-stroke"/>' +
+      '<g class="axis">' + axis + '</g>' +
+      '<rect id="hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/></svg>';
+    // The SVG stretches, so text would stretch too: draw axis labels in HTML-like fixed size by counter-scaling.
+    const svg = el.querySelector('svg');
+    fixText(svg, W, H);
+    el._pts = { x, y, cur, prev, n, L, R, W };
+    const label = $('trend-metric').selectedOptions[0].text;
+    const sum = (a) => a.reduce((s, v) => s + v, 0);
+    $('trend-legend').innerHTML = '<span><i class="sw lcur"></i>This period: <b>' + int(sum(cur)) + '</b></span>' +
+      (prev.length ? '<span><i class="sw lprev"></i>' + (state.web.compare === 'year' ? 'Last year' : 'Previous period') + ': <b>' + int(sum(prev)) + '</b></span>' : '');
+    $('trend-legend').title = label;
+  }
+
+  /** preserveAspectRatio="none" stretches text; undo it with a counter-scale per label. */
+  function fixText(svg, W, H) {
+    const apply = () => {
+      const r = svg.getBoundingClientRect();
+      if (!r.width) return;
+      const sx = r.width / W, sy = r.height / H;
+      svg.querySelectorAll('text').forEach((t) => {
+        const x = +t.getAttribute('x'), y = +t.getAttribute('y');
+        t.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + (1 / sx) + ' ' + (1 / sy) + ') translate(' + (-x) + ' ' + (-y) + ')');
+      });
+    };
+    apply();
+    svg._fix = apply;
+  }
+
+  function trendHover(ev) {
+    const el = $('trend'), p = el._pts;
+    if (!p) return;
+    const svg = el.querySelector('svg');
+    const r = svg.getBoundingClientRect();
+    const vx = (ev.clientX - r.left) / r.width * p.W;
+    const i = Math.max(0, Math.min(p.n - 1, Math.round((vx - p.L) / (p.W - p.L - p.R) * (p.n - 1))));
+    const cross = $('cross');
+    cross.setAttribute('x1', p.x(i)); cross.setAttribute('x2', p.x(i)); cross.setAttribute('visibility', 'visible');
+    svg.querySelectorAll('.dot').forEach((d) => d.remove());
+    const dots = [['', p.cur[i]]];
+    if (p.prev.length > i) dots.push([' p', p.prev[i]]);
+    dots.forEach(([cls, v]) => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+      c.setAttribute('class', 'dot' + cls);
+      c.setAttribute('cx', p.x(i)); c.setAttribute('cy', p.y(v));
+      c.setAttribute('rx', 5 * p.W / r.width); c.setAttribute('ry', 5 * 280 / r.height);
+      svg.insertBefore(c, $('hit'));
+    });
+    const m = state.m, byMonth = state.web.trendBy === 'month';
+    const lbl = (d) => byMonth ? fmtMonth(d) : DOW[d.getDay()] + ', ' + fmtDay(d, true);
+    const part = byMonth && (i === 0 || i === p.n - 1) ? ' (part of the month)' : '';
+    let html = '<b>' + esc(lbl(m.trend[i].date)) + part + '</b><br>' + esc($('trend-metric').selectedOptions[0].text) + ': <b>' + int(p.cur[i]) + '</b>';
+    if (p.prev.length > i) {
+      const c = change(p.cur[i], p.prev[i]);
+      html += '<br><span class="m">' + esc(lbl(m.trendPrev[i].date)) + ': ' + int(p.prev[i]) + (c ? ' (' + c.text + ')' : '') + '</span>';
+    }
+    showTip(html, ev.clientX, ev.clientY);
+  }
+  function trendLeave() {
+    const c = $('cross'); if (c) c.setAttribute('visibility', 'hidden');
+    $('trend').querySelectorAll('.dot').forEach((d) => d.remove());
+    hideTip();
+  }
+
+  function foldChannels(list, n) {
+    if (list.length <= n) return list;
+    const top = list.slice(0, n - 1), rest = list.slice(n - 1);
+    const sumObj = (k) => rest.reduce((o, r) => { if (r[k]) Object.keys(r[k]).forEach((x) => { o[x] = (o[x] || 0) + r[k][x]; }); return o; }, {});
+    const other = { name: 'Other', cur: sumObj('cur'), prev: rest.some((r) => r.prev) ? sumObj('prev') : null, other: true };
+    // Rates can't be summed: weight by sessions.
+    ['cur', 'prev'].forEach((k) => {
+      if (!other[k]) return;
+      const s = rest.reduce((a, r) => a + (r[k] ? r[k].sessions : 0), 0);
+      other[k].engagementRate = s ? rest.reduce((a, r) => a + (r[k] ? r[k].engagementRate * r[k].sessions : 0), 0) / s : 0;
+      other[k].averageSessionDuration = s ? rest.reduce((a, r) => a + (r[k] ? r[k].averageSessionDuration * r[k].sessions : 0), 0) / s : 0;
+    });
+    return top.concat([other]);
+  }
+
+  function renderChannels() {
+    const m = state.m;
+    if (!m.channels.length) { $('channels').innerHTML = missing('channels'); return; }
+    const list = foldChannels(m.channels, 8);
+    const total = list.reduce((s, r) => s + r.cur.sessions, 0) || 1;
+    const R = 70, C = 2 * Math.PI * R;
+    let off = 0;
+    const arcs = list.map((r) => {
+      const len = r.cur.sessions / total * C;
+      const gap = list.length > 1 ? Math.min(2, len / 2) : 0;
+      const a = '<circle r="' + R + '" cx="90" cy="90" stroke="' + color(CHANNEL_SLOT, r.name) + '" stroke-dasharray="' + Math.max(0, len - gap).toFixed(2) + ' ' + (C - Math.max(0, len - gap)).toFixed(2) +
+        '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 90 90)"' + tipAttr('<b>' + esc(r.name) + '</b><br>' + int(r.cur.sessions) + ' sessions (' + pct(r.cur.sessions / total) + ')') + '/>';
+      off += len;
+      return a;
+    }).join('');
+    $('channels').innerHTML = '<div class="donut-wrap"><svg class="donut" viewBox="0 0 180 180" role="img" aria-label="Sessions by channel">' + arcs +
+      '<text class="hole-num" x="90" y="92" text-anchor="middle">' + compact(total) + '</text><text class="hole-lbl" x="90" y="112" text-anchor="middle">sessions</text></svg>' +
+      '<ul class="blist">' + list.map((r) => {
+        const c = state.m.hasPrev && r.prev ? change(r.cur.sessions, r.prev.sessions) : null;
+        return '<li style="grid-template-columns:minmax(0,1fr) auto auto"><span class="name"><i class="swatch" style="background:' + color(CHANNEL_SLOT, r.name) + '"></i>' + esc(r.name) + '</span>' +
+          '<span class="val">' + pct(r.cur.sessions / total) + '</span><span style="min-width:62px;text-align:right">' + chgCell(c) + '</span></li>';
+      }).join('') + '</ul></div>';
+  }
+
+  function renderFunnel() {
+    const T = state.m.T;
+    if (!T) { $('funnel').innerHTML = missing('totals'); return; }
+    const converting = Math.round(T.sessions * T.sessionKeyEventRate);
+    const steps = [
+      { label: 'Visits (sessions)', n: T.sessions },
+      { label: 'Engaged visits', n: T.engagedSessions, note: 'stayed 10s+, saw 2+ pages, or converted' },
+      { label: 'Visits with a lead', n: converting, note: 'at least one key event' }
+    ];
+    $('fun-sub').textContent = int(T.keyEvents) + ' key events in total';
+    $('funnel').innerHTML = steps.map((s, i) => {
+      const w = steps[0].n ? s.n / steps[0].n : 0;
+      const step = i ? pct(ratio(s.n, steps[i - 1].n)) + ' of the step above' + (s.note ? ' · ' + s.note : '') : '100%';
+      return '<li><div class="row"><span>' + esc(s.label) + '</span><b>' + int(s.n) + '</b></div>' +
+        '<div class="track"><i style="width:' + Math.max(0.5, w * 100).toFixed(1) + '%"></i></div><div class="step">' + esc(step) + '</div></li>';
+    }).join('');
+  }
+
+  function bar(v, max, text) {
+    return '<div class="cell-bar"><i style="width:' + Math.max(2, Math.round(v / (max || 1) * 90)) + 'px"></i><span>' + text + '</span></div>';
+  }
+
+  function renderChannelTable() {
+    const m = state.m;
+    if (!m.channels.length) { $('ch-table').innerHTML = missing('channels'); return; }
+    const max = m.channels[0].cur.sessions;
+    const avgConv = m.T ? m.T.sessionKeyEventRate : 0;
+    $('ch-table').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Channel</th><th class="num">Sessions</th>' + (m.hasPrev ? '<th class="num">Change</th>' : '') +
+      '<th class="num">Users</th><th class="num">New users</th><th class="num">Engagement</th><th class="num">Avg. time</th><th class="num">Key events</th><th class="num">Conv. rate</th></tr></thead><tbody>' +
+      m.channels.map((r) => {
+        const conv = ratio(r.cur.keyEvents, r.cur.sessions);
+        return '<tr><td><i class="swatch" style="background:' + color(CHANNEL_SLOT, r.name) + '"></i>' + esc(r.name) + '</td><td class="num">' + bar(r.cur.sessions, max, int(r.cur.sessions)) + '</td>' +
+          (m.hasPrev ? '<td class="num">' + chgCell(r.prev && change(r.cur.sessions, r.prev.sessions)) + '</td>' : '') +
+          '<td class="num">' + int(r.cur.totalUsers) + '</td><td class="num">' + int(r.cur.newUsers) + '</td><td class="num">' + pct(r.cur.engagementRate) + '</td>' +
+          '<td class="num">' + dur(r.cur.averageSessionDuration) + '</td><td class="num">' + int(r.cur.keyEvents) + '</td>' +
+          '<td class="num"' + (r.cur.sessions >= 20 && conv > avgConv * 1.25 ? ' style="color:var(--ok);font-weight:700"' : '') + '>' + pct(conv) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function renderSources() {
+    const m = state.m;
+    if (!m.sources.length) { $('sources').innerHTML = missing('sources'); return; }
+    const top = m.sources.slice(0, 12), max = top[0].cur.sessions;
+    $('sources').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Source / medium</th><th class="num">Sessions</th>' + (m.hasPrev ? '<th class="num">Change</th>' : '') +
+      '<th class="num">Users</th><th class="num">Engagement</th><th class="num">Key events</th></tr></thead><tbody>' +
+      top.map((r) => '<tr><td>' + esc(r.name) + '</td><td class="num">' + bar(r.cur.sessions, max, int(r.cur.sessions)) + '</td>' +
+        (m.hasPrev ? '<td class="num">' + chgCell(r.prev && change(r.cur.sessions, r.prev.sessions)) + '</td>' : '') +
+        '<td class="num">' + int(r.cur.totalUsers) + '</td><td class="num">' + pct(r.cur.engagementRate) + '</td><td class="num">' + int(r.cur.keyEvents) + '</td></tr>').join('') +
+      '</tbody></table></div>';
+  }
+
+  function renderPages() {
+    const m = state.m;
+    if (!m.pages.length) { $('pages').innerHTML = missing('pages'); return; }
+    const top = m.pages.slice(0, state.showPages), max = m.pages[0].cur.screenPageViews;
+    $('pages').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Page</th><th class="num">Views</th>' + (m.hasPrev ? '<th class="num">Change</th>' : '') +
+      '<th class="num">Users</th><th class="num">Avg. time on page</th><th class="num">Key events</th></tr></thead><tbody>' +
+      top.map((p) => '<tr><td class="page"><b>' + esc(p.title || p.path) + '</b><small>' + esc(p.path) + '</small></td>' +
+        '<td class="num">' + bar(p.cur.screenPageViews, max, int(p.cur.screenPageViews)) + '</td>' +
+        (m.hasPrev ? '<td class="num">' + chgCell(p.prev && change(p.cur.screenPageViews, p.prev.screenPageViews)) + '</td>' : '') +
+        '<td class="num">' + int(p.cur.activeUsers) + '</td><td class="num">' + dur(ratio(p.cur.userEngagementDuration, p.cur.activeUsers)) + '</td>' +
+        '<td class="num">' + int(p.cur.keyEvents) + '</td></tr>').join('') + '</tbody></table></div>' +
+      (m.pages.length > 10 ? '<button class="btn show-more no-print" type="button" id="pages-more">' + (state.showPages > 10 ? 'Show top 10' : 'Show top 25') + '</button>' : '');
+  }
+
+  function renderLanding() {
+    const m = state.m;
+    if (!m.landing.length) { $('landing').innerHTML = missing('landing'); return; }
+    const top = m.landing.slice(0, 10), max = top[0].cur.sessions;
+    const avg = m.T ? m.T.engagementRate : 0;
+    $('landing').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Landing page</th><th class="num">Sessions</th>' + (m.hasPrev ? '<th class="num">Change</th>' : '') +
+      '<th class="num">Engagement</th><th class="num">Bounce rate</th><th class="num">Key events</th><th class="num">Conv. rate</th></tr></thead><tbody>' +
+      top.map((r) => {
+        const weak = r.cur.sessions >= 30 && r.cur.engagementRate < avg - 0.08;
+        return '<tr><td class="page"><b>' + esc(r.path) + '</b>' + (weak ? '<small style="color:var(--gold)">⚑ Below-average engagement: worth improving</small>' : '') + '</td>' +
+          '<td class="num">' + bar(r.cur.sessions, max, int(r.cur.sessions)) + '</td>' +
+          (m.hasPrev ? '<td class="num">' + chgCell(r.prev && change(r.cur.sessions, r.prev.sessions)) + '</td>' : '') +
+          '<td class="num">' + pct(r.cur.engagementRate) + '</td><td class="num">' + pct(r.cur.bounceRate) + '</td>' +
+          '<td class="num">' + int(r.cur.keyEvents) + '</td><td class="num">' + pct(ratio(r.cur.keyEvents, r.cur.sessions)) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  const pretty = (s) => String(s).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+
+  function renderEvents() {
+    const m = state.m;
+    if (!m.events.length) { $('events').innerHTML = missing('events'); $('ev-sub').textContent = ''; return; }
+    const keys = m.events.filter((e) => e.cur.keyEvents > 0 || (e.prev && e.prev.keyEvents > 0)).sort((a, b) => b.cur.keyEvents - a.cur.keyEvents);
+    const other = m.events.filter((e) => !(e.cur.keyEvents > 0)).sort((a, b) => b.cur.eventCount - a.cur.eventCount).slice(0, 8);
+    $('ev-sub').textContent = keys.length ? keys.length + ' kinds of lead tracked' : 'No key events set up yet';
+    const t = (list, metric, title) => '<div class="table-wrap"><table><thead><tr><th>' + title + '</th><th class="num">Count</th>' + (m.hasPrev ? '<th class="num">Change</th>' : '') + '<th class="num">Users</th></tr></thead><tbody>' +
+      list.map((e) => '<tr><td>' + esc(pretty(e.name)) + '</td><td class="num">' + int(e.cur[metric]) + '</td>' + (m.hasPrev ? '<td class="num">' + chgCell(e.prev && change(e.cur[metric], e.prev[metric])) + '</td>' : '') +
+        '<td class="num">' + int(e.cur.totalUsers) + '</td></tr>').join('') + '</tbody></table></div>';
+    $('events').innerHTML = '<div class="two" style="gap:20px">' +
+      '<div>' + (keys.length ? t(keys, 'keyEvents', 'Key event (lead)')
+        : '<div class="banner" style="margin:0">No key events yet. In Google Analytics, open Admin → Events and switch on “Mark as key event” for the actions that matter (booking form sent, phone or email click). They show up here from then on.</div>') + '</div>' +
+      '<div>' + (other.length ? t(other, 'eventCount', 'Other interactions') : '') + '</div></div>';
+  }
+
+  function renderDevices() {
+    const m = state.m;
+    if (!m.devices.length) { $('devices').innerHTML = missing('devices'); return; }
+    const total = m.devices.reduce((s, d) => s + d.cur.sessions, 0) || 1;
+    $('devices').innerHTML = '<div class="share" role="img" aria-label="Sessions by device">' + m.devices.map((d) =>
+      '<i style="width:' + (d.cur.sessions / total * 100).toFixed(2) + '%;background:' + color(DEVICE_SLOT, d.name) + '"' + tipAttr('<b>' + esc(pretty(d.name)) + '</b><br>' + pct(d.cur.sessions / total) + ' of sessions') + '></i>').join('') + '</div>' +
+      '<div class="split">' + m.devices.map((d) => '<div><div class="lbl"><i class="swatch" style="background:' + color(DEVICE_SLOT, d.name) + '"></i>' + esc(pretty(d.name)) + '</div>' +
+        '<div class="num">' + pct(d.cur.sessions / total, 0) + '</div><ul>' +
+        '<li>Sessions <b>' + int(d.cur.sessions) + '</b></li><li>Engagement <b>' + pct(d.cur.engagementRate) + '</b></li>' +
+        '<li>Conv. rate <b>' + pct(ratio(d.cur.keyEvents, d.cur.sessions)) + '</b></li></ul></div>').join('') + '</div>';
+  }
+
+  function renderUserTypes() {
+    const m = state.m;
+    if (!m.userTypes.length) { $('usertypes').innerHTML = missing('userTypes'); return; }
+    const total = m.userTypes.reduce((s, d) => s + d.cur.totalUsers, 0) || 1;
+    const order = m.userTypes.slice().sort((a, b) => (a.name === 'new' ? -1 : 1));
+    $('usertypes').innerHTML = '<div class="share">' + order.map((d, i) => '<i style="width:' + (d.cur.totalUsers / total * 100).toFixed(2) + '%;background:var(' + (i ? '--s7' : '--s1') + ')"></i>').join('') + '</div>' +
+      '<div class="split">' + order.map((d, i) => {
+        const c = m.hasPrev && d.prev ? change(d.cur.totalUsers, d.prev.totalUsers) : null;
+        return '<div><div class="lbl"><i class="swatch" style="background:var(' + (i ? '--s7' : '--s1') + ')"></i>' + (d.name === 'new' ? 'New visitors' : 'Returning visitors') + '</div>' +
+          '<div class="num">' + int(d.cur.totalUsers) + '</div><ul><li>Share <b>' + pct(d.cur.totalUsers / total, 0) + '</b></li>' +
+          (c ? '<li>Change <b>' + chgCell(c) + '</b></li>' : '') +
+          '<li>Engagement <b>' + pct(d.cur.engagementRate) + '</b></li><li>Conv. rate <b>' + pct(ratio(d.cur.keyEvents, d.cur.sessions)) + '</b></li></ul></div>';
+      }).join('') + '</div>' +
+      '<p class="hint" style="padding:12px 0 0">Returning visitors are often people comparing schools before they book. A higher share means your content brings them back.</p>';
+  }
+
+  function renderGeo() {
+    const m = state.m;
+    const T = m.T;
+    if (!m.cities.length) $('cities').innerHTML = missing('cities');
+    else {
+      const top = m.cities.slice(0, 12), max = top[0].users;
+      const local = m.cities.filter((c) => c.local).reduce((s, c) => s + c.users, 0);
+      const fl = m.cities.filter((c) => c.region === 'Florida').reduce((s, c) => s + c.users, 0);
+      const tot = T ? T.totalUsers : m.cities.reduce((s, c) => s + c.users, 0);
+      $('cities').innerHTML = '<div class="stat-row"><div><b>' + pct(ratio(local, tot), 0) + '</b>Tampa Bay area</div><div><b>' + pct(ratio(fl, tot), 0) + '</b>Florida (top cities)</div></div>' +
+        '<ul class="blist">' + top.map((c) => '<li><span class="name">' + esc(c.name) + '<small>' + esc(c.country === 'United States' ? c.region : c.country) + '</small></span>' +
+          '<span class="track"><i class="' + (c.local ? 'local' : '') + '" style="width:' + (c.users / max * 100).toFixed(1) + '%"></i></span><span class="val">' + int(c.users) + '</span></li>').join('') + '</ul>';
+    }
+    if (!m.countries.length) { $('countries').innerHTML = missing('countries'); return; }
+    const top = m.countries.slice(0, 10), max = top[0].cur.totalUsers;
+    $('countries').innerHTML = '<ul class="blist">' + top.map((c) => '<li style="grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto auto"><span class="name">' + esc(c.name) + '</span>' +
+      '<span class="track"><i style="width:' + (c.cur.totalUsers / max * 100).toFixed(1) + '%"></i></span><span class="val">' + int(c.cur.totalUsers) + '</span>' +
+      '<span style="min-width:58px;text-align:right">' + (m.hasPrev ? chgCell(c.prev && change(c.cur.totalUsers, c.prev.totalUsers)) : '') + '</span></li>').join('') + '</ul>';
+  }
+
+  const hourLbl = (h) => (h % 12 || 12) + (h < 12 ? 'a' : 'p');
+  const hourLong = (h) => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
+
+  function renderHeat() {
+    const H = state.m.heat;
+    if (!H) { $('heat').innerHTML = missing('heat'); $('heat-sub').textContent = ''; return; }
+    const max = Math.max(1, ...H.map((r) => Math.max(...r)));
+    const order = [1, 2, 3, 4, 5, 6, 0]; // Monday first
+    let html = '<div class="heat" role="img" aria-label="Sessions by day of week and hour"><span></span>';
+    for (let h = 0; h < 24; h++) html += '<span class="h">' + (h % 3 === 0 ? hourLbl(h) : '') + '</span>';
+    let best = { v: -1 };
+    order.forEach((d) => {
+      html += '<span class="d">' + DOW[d] + '</span>';
+      for (let h = 0; h < 24; h++) {
+        const v = H[d][h];
+        if (v > best.v) best = { v, d, h };
+        const a = v ? 0.1 + 0.9 * Math.pow(v / max, 0.85) : 0.04;
+        html += '<i class="c" style="background:rgba(79,216,255,' + a.toFixed(3) + ')"' + tipAttr('<b>' + DOW[d] + ' ' + hourLong(h) + '</b><br>' + int(v) + ' sessions') + '></i>';
+      }
+    });
+    html += '</div><div class="heat-scale">Fewer <i></i> More</div>';
+    $('heat').innerHTML = html;
+    // Busiest 3-hour window
+    let win = { v: -1 };
+    for (let d = 0; d < 7; d++) for (let h = 0; h < 22; h++) {
+      const v = H[d][h] + H[d][h + 1] + H[d][h + 2];
+      if (v > win.v) win = { v, d, h };
+    }
+    $('heat-sub').textContent = 'Busiest: ' + DOW[win.d] + 's ' + hourLong(win.h) + '–' + hourLong((win.h + 3) % 24);
+    state.m.busiest = win;
+  }
+
+  function renderInsights() {
+    const m = state.m, T = m.T, P = m.P, out = [];
+    const add = (type, html) => out.push({ type, html });
+    if (T && P) {
+      const c = change(T.sessions, P.sessions), u = change(T.totalUsers, P.totalUsers);
+      if (c) add(c.d >= 0 ? 'up' : 'down', 'Visits are <b>' + (c.d >= 0 ? 'up' : 'down') + ' ' + c.text.replace(/^[+−]/, '') + '</b> (' + int(T.sessions) + ' vs ' + int(P.sessions) + ')' +
+        (u ? ', and the number of people visiting is ' + (u.d >= 0 ? 'up ' : 'down ') + u.text.replace(/^[+−]/, '') + '.' : '.'));
+      const k = change(T.keyEvents, P.keyEvents);
+      if (k && (T.keyEvents || P.keyEvents)) add(k.d >= 0 ? 'up' : 'down', 'Leads (key events) ' + (k.d >= 0 ? 'grew' : 'fell') + ' <b>' + k.text.replace(/^[+−]/, '') + '</b> to ' + int(T.keyEvents) +
+        '. Conversion rate is ' + pct(T.sessionKeyEventRate) + ' (' + change(T.sessionKeyEventRate, P.sessionKeyEventRate, { points: true }).text + ').');
+    } else if (T) {
+      add('info', '<b>' + int(T.totalUsers) + ' people</b> made ' + int(T.sessions) + ' visits and ' + int(T.keyEvents) + ' key events (leads) in this period.');
+    }
+    if (m.channels.length) {
+      const total = m.channels.reduce((s, r) => s + r.cur.sessions, 0) || 1;
+      const top = m.channels[0];
+      add('info', '<b>' + esc(top.name) + '</b> brings the most visitors: ' + pct(top.cur.sessions / total, 0) + ' of all sessions.');
+      if (m.hasPrev) {
+        const growers = m.channels.filter((r) => r.prev && r.prev.sessions >= 10).map((r) => ({ r, d: r.cur.sessions - r.prev.sessions })).sort((a, b) => b.d - a.d);
+        if (growers.length && growers[0].d > 0) add('up', '<b>' + esc(growers[0].r.name) + '</b> grew the most: +' + int(growers[0].d) + ' sessions (' + change(growers[0].r.cur.sessions, growers[0].r.prev.sessions).text + ').');
+        const fall = growers[growers.length - 1];
+        if (fall && fall.d < 0 && fall.r !== (growers[0] && growers[0].r)) add('down', '<b>' + esc(fall.r.name) + '</b> dropped ' + int(-fall.d) + ' sessions (' + change(fall.r.cur.sessions, fall.r.prev.sessions).text + '). Worth a look.');
+      }
+      const conv = m.channels.filter((r) => r.cur.sessions >= 20 && r.cur.keyEvents > 0).sort((a, b) => ratio(b.cur.keyEvents, b.cur.sessions) - ratio(a.cur.keyEvents, a.cur.sessions))[0];
+      if (conv) add('idea', '<b>' + esc(conv.name) + '</b> visitors convert best (' + pct(ratio(conv.cur.keyEvents, conv.cur.sessions)) + ' of visits end in a lead). More effort here should pay off.');
+    }
+    const mob = m.devices.find((d) => d.name === 'mobile'), desk = m.devices.find((d) => d.name === 'desktop');
+    if (mob && desk) {
+      const total = m.devices.reduce((s, d) => s + d.cur.sessions, 0) || 1;
+      const mc = ratio(mob.cur.keyEvents, mob.cur.sessions), dc = ratio(desk.cur.keyEvents, desk.cur.sessions);
+      let text = '<b>' + pct(mob.cur.sessions / total, 0) + ' of visits are on phones.</b>';
+      if (dc > 0 && mc < dc * 0.8) text += ' Phones convert at ' + pct(mc) + ' vs ' + pct(dc) + ' on computers, so make booking on mobile as easy as possible (big buttons, tap-to-call).';
+      else if (mc > 0) text += ' Phones convert at ' + pct(mc) + ', on par with computers (' + pct(dc) + ').';
+      add(dc > 0 && mc < dc * 0.8 ? 'idea' : 'info', text);
+    }
+    const weak = m.landing.find((r) => T && r.cur.sessions >= 30 && r.cur.engagementRate < T.engagementRate - 0.08);
+    if (weak) add('idea', 'Landing page <b>' + esc(weak.path) + '</b> gets ' + int(weak.cur.sessions) + ' visits but only ' + pct(weak.cur.engagementRate, 0) + ' engage (site average ' + pct(T.engagementRate, 0) + '). Improving its first screen is a quick win.');
+    if (m.busiest) add('info', 'People visit most on <b>' + DOW[m.busiest.d] + 's around ' + hourLong(m.busiest.h) + '–' + hourLong((m.busiest.h + 3) % 24) + '</b>. Schedule posts and emails just before.');
+    if (!out.length) add('info', 'Not enough data in this period for a summary yet.');
+    const icon = { up: '▲', down: '▼', idea: '★', info: 'i' };
+    const word = { up: 'Up', down: 'Down', idea: 'Opportunity', info: 'Note' };
+    $('insights').innerHTML = out.slice(0, 8).map((x) => '<li><span class="ico ' + x.type + '" role="img" aria-label="' + word[x.type] + '">' + icon[x.type] + '</span><span>' + x.html + '</span></li>').join('');
+  }
+
+  // ---------- Tooltip ----------
+  function showTip(html, cx, cy) {
+    const tip = $('tip');
+    tip.innerHTML = html;
+    tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let x = cx + 14, y = cy + 14;
+    if (x + r.width > innerWidth - 8) x = cx - r.width - 14;
+    if (y + r.height > innerHeight - 8) y = cy - r.height - 14;
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top = Math.max(8, y) + 'px';
+  }
+  function hideTip() { $('tip').hidden = true; }
+
+  // ---------- Loading ----------
+  function showError(msg) { $('error-text').textContent = msg || ''; $('error-banner').hidden = !msg; }
+  function showSample(msg) {
+    $('demo-text').textContent = msg;
+    $('demo-banner').hidden = false;
+  }
+  function showGate(msg) {
+    $('app').hidden = true;
+    $('gate').hidden = false;
+    $('gate-error').textContent = msg || '';
+    $('gate-key').value = '';
+    $('gate-key').focus();
+  }
+  function setWeb(web) {
+    state.web = web;
+    state.m = buildModel();
+    $('gate').hidden = true;
+    $('app').hidden = false;
+    render();
+  }
+  function useSample(msg) {
+    showSample(msg);
+    setWeb(sampleWeb(state.days, state.compare));
+  }
+
+  async function load(fresh) {
+    if (DEMO) { useSample('Sample data: these are made-up numbers to show the layout, not your real website.'); return; }
+    const key = getKey();
+    if (!key) { showGate(); return; }
+    if (state.loading) return;
+    state.loading = true;
+    $('refresh-btn').classList.add('is-loading');
+    $('refresh-btn').disabled = true;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 60000);
+    try {
+      const q = new URLSearchParams({ key, action: 'web', days: state.days, compare: state.compare });
+      if (fresh) q.set('fresh', '1');
+      const res = await fetch(API_URL.trim() + (API_URL.indexOf('?') >= 0 ? '&' : '?') + q.toString(), { cache: 'no-store', signal: ctrl.signal });
+      let json;
+      try { json = JSON.parse(await res.text()); } catch (e) {
+        throw new Error('The API did not return JSON. Check that the web app is deployed with access set to “Anyone”.');
+      }
+      if (!json.ok) {
+        if (json.error === 'unauthorized') {
+          memKey = ''; keyStore.clear();
+          showGate('That key didn’t work. Check it and try again.');
+          return;
+        }
+        throw new Error(json.error || 'The API returned an error.');
+      }
+      showError('');
+      if (!json.web) {
+        useSample('Sample data for now: the marketing script needs the website analytics update before real numbers show here. The setup steps are in the README.');
+      } else if (json.web.error) {
+        useSample('Sample data for now. Google Analytics isn’t connected yet: ' + json.web.error);
+      } else {
+        $('demo-banner').hidden = true;
+        setWeb(json.web);
+      }
+    } catch (err) {
+      const msg = err.name === 'AbortError' ? 'The request timed out. Try Refresh.'
+        : err instanceof TypeError ? 'Could not reach the marketing API. Check your connection, then try Refresh.' : err.message;
+      showError(msg);
+      if (!state.web) useSample('Sample data while the live numbers can’t load.');
+      $('gate').hidden = true; $('app').hidden = false;
+    } finally {
+      clearTimeout(timer);
+      state.loading = false;
+      $('refresh-btn').classList.remove('is-loading');
+      $('refresh-btn').disabled = false;
+    }
+  }
+
+  // ---------- Sample data (same shape as the API, so every chart is exercised) ----------
+  function sampleWeb(days, compare) {
+    let seed = days * 31 + (compare === 'year' ? 7 : compare === 'none' ? 3 : 1);
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const back = (n) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - n);
+    const range = { start: iso(back(days)), end: iso(back(1)) };
+    const prevRange = compare === 'prev' ? { start: iso(back(2 * days)), end: iso(back(days + 1)) }
+      : compare === 'year' ? { start: iso(back(days + 365)), end: iso(back(366)) } : null;
+    const has = !!prevRange;
+    // Kite season in Tampa Bay: busiest spring and fall, quieter in summer.
+    const season = [0.85, 1.0, 1.25, 1.35, 1.2, 0.8, 0.7, 0.7, 0.85, 1.15, 1.25, 0.95];
+    const daily = (d, scale) => {
+      const wk = [1.3, 0.85, 0.85, 0.9, 0.95, 1.1, 1.35][d.getDay()];
+      return Math.max(0, Math.round(150 * season[d.getMonth()] * wk * scale * (0.8 + rnd() * 0.4)));
+    };
+    const mk = (s) => {
+      const users = Math.round(s * 0.78), nu = Math.round(users * 0.82), pv = Math.round(s * 2.3), ke = Math.round(s * 0.034);
+      return [s, users, pv, ke, nu];
+    };
+    const trendRows = [];
+    const tot = { cur: 0, prev: 0 };
+    const addRange = (r, which, scale) => {
+      const s = isoDate(r.start), e = isoDate(r.end), byMonth = days > 90, agg = {};
+      for (let d = s; d <= e; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+        const k = byMonth ? ymd(d).slice(0, 6) : ymd(d);
+        agg[k] = (agg[k] || 0) + daily(d, scale);
+      }
+      Object.keys(agg).forEach((k) => { tot[which] += agg[k]; trendRows.push(which === 'cur' ? { k: [k], cur: mk(agg[k]) } : { k: [k], prev: mk(agg[k]) }); });
+    };
+    addRange(range, 'cur', 1);
+    if (has) addRange(prevRange, 'prev', compare === 'year' ? 0.74 : 0.87);
+    const S = tot.cur, Sp = tot.prev;
+    const totals = (s, f) => [Math.round(s * 0.78), Math.round(s * 0.64), s, Math.round(s * 0.58 * f), Math.round(s * 2.3), 0.58 * f, 142 * f, 1 - 0.58 * f, Math.round(s * 0.034 * f), 0.029 * f];
+    const split = (list, s, sp, fn) => list.map(([name, share, growth, extra]) => {
+      const c = Math.round(s * share), p = Math.round(sp * share / (growth || 1));
+      return { k: [].concat(name), cur: fn(c, extra || {}), prev: has ? fn(p, extra || {}) : undefined };
+    });
+    const chFn = (s, x) => [s, Math.round(s * 0.8), x.er || 0.58, Math.round(s * (x.cv || 0.03)), x.t || 140, Math.round(s * 0.66)];
+    const report = (dims, metrics, rows) => ({ dims, metrics, rows });
+    const pagesList = [
+      ['/', 'Kiteboarding St. Petersburg | Kite Lessons in Tampa Bay', 0.34],
+      ['/kiteboarding-lessons/', 'Kiteboarding Lessons | Beginner to Advanced', 0.16],
+      ['/book-a-lesson/', 'Book a Lesson', 0.09],
+      ['/prices/', 'Lesson Prices and Packages', 0.08],
+      ['/blog/best-kite-spots-tampa-bay/', 'The Best Kite Spots in Tampa Bay', 0.07],
+      ['/about/', 'About Our Instructors', 0.05],
+      ['/wing-foil-lessons/', 'Wing Foil Lessons', 0.045],
+      ['/blog/what-size-kite/', 'What Size Kite Do I Need?', 0.04],
+      ['/contact/', 'Contact Us', 0.035],
+      ['/faq/', 'FAQ', 0.03],
+      ['/blog/wind-forecast-guide/', 'How to Read a Wind Forecast', 0.025],
+      ['/gift-cards/', 'Gift Cards', 0.02],
+      ['/blog/kite-gear-review-2026/', 'Kite Gear Review 2026', 0.018],
+      ['/kids-lessons/', 'Kids Kiteboarding Lessons', 0.015],
+      ['/reviews/', 'Student Reviews', 0.012]
+    ];
+    const PV = S * 2.3, PVp = Sp * 2.3;
+    const pages = pagesList.map(([p, t, sh], i) => ({ k: [p, t],
+      cur: [Math.round(PV * sh), Math.round(PV * sh * 0.62), Math.round(PV * sh * 0.62 * (40 + rnd() * 80)), Math.round(PV * sh * (p.indexOf('book') >= 0 ? 0.09 : p === '/contact/' ? 0.12 : 0.004))],
+      prev: has ? [Math.round(PVp * sh * (0.8 + rnd() * 0.4)), Math.round(PVp * sh * 0.6), Math.round(PVp * sh * 40), Math.round(PVp * sh * 0.01)] : undefined }));
+    const heat = [];
+    for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) {
+      const day = [1.35, 0.85, 0.85, 0.9, 0.95, 1.1, 1.4][d];
+      const hr = h < 6 ? 0.08 : h < 8 ? 0.4 : h < 12 ? 1 : h < 14 ? 0.9 : h < 18 ? 0.8 : h < 22 ? 1.05 : 0.4;
+      const weekendMorning = (d === 0 || d === 6) && h >= 8 && h <= 11 ? 1.35 : 1;
+      heat.push({ k: [String(d), pad(h)], cur: [Math.round(S / 168 * day * hr * weekendMorning * (0.8 + rnd() * 0.4))] });
+    }
+    return {
+      property: 'sample', days, compare, range, prevRange, trendBy: days > 90 ? 'month' : 'day',
+      generated: new Date().toISOString(), live: 3,
+      reports: {
+        totals: report([], ['totalUsers', 'newUsers', 'sessions', 'engagedSessions', 'screenPageViews', 'engagementRate', 'averageSessionDuration', 'bounceRate', 'keyEvents', 'sessionKeyEventRate'],
+          [{ k: [], cur: totals(S, 1), prev: has ? totals(Sp, 0.95) : undefined }]),
+        trend: report(['date'], ['sessions', 'totalUsers', 'screenPageViews', 'keyEvents', 'newUsers'], trendRows),
+        channels: report(['sessionDefaultChannelGroup'], ['sessions', 'totalUsers', 'engagementRate', 'keyEvents', 'averageSessionDuration', 'newUsers'], split([
+          ['Organic Search', 0.46, 1.22, { er: 0.63, cv: 0.036, t: 165 }], ['Direct', 0.21, 1.05, { er: 0.55, cv: 0.041, t: 150 }],
+          ['Organic Social', 0.14, 1.4, { er: 0.47, cv: 0.018, t: 85 }], ['Referral', 0.07, 0.9, { er: 0.61, cv: 0.045, t: 170 }],
+          ['Organic Video', 0.05, 1.6, { er: 0.52, cv: 0.02, t: 110 }], ['Paid Search', 0.035, 0.7, { er: 0.5, cv: 0.052, t: 120 }],
+          ['Email', 0.02, 1.1, { er: 0.7, cv: 0.06, t: 190 }], ['Unassigned', 0.015, 1, { er: 0.3, cv: 0.005, t: 40 }]], S, Sp, chFn)),
+        sources: report(['sessionSourceMedium'], ['sessions', 'totalUsers', 'engagementRate', 'keyEvents'], split([
+          ['google / organic', 0.42, 1.2], ['(direct) / (none)', 0.21, 1.05], ['instagram.com / referral', 0.07, 1.5], ['m.facebook.com / referral', 0.045, 1.2],
+          ['youtube.com / referral', 0.05, 1.6], ['bing / organic', 0.03, 1.1], ['google / cpc', 0.035, 0.7], ['tripadvisor.com / referral', 0.025, 0.9],
+          ['newsletter / email', 0.02, 1.1], ['yelp.com / referral', 0.015, 1], ['duckduckgo / organic', 0.01, 1.3], ['chatgpt.com / referral', 0.008, 3]], S, Sp,
+          (s) => [s, Math.round(s * 0.8), 0.45 + rnd() * 0.25, Math.round(s * (0.01 + rnd() * 0.05))])),
+        pages: report(['pagePath', 'pageTitle'], ['screenPageViews', 'activeUsers', 'userEngagementDuration', 'keyEvents'], pages),
+        landing: report(['landingPage'], ['sessions', 'engagementRate', 'keyEvents', 'totalUsers', 'bounceRate'], split([
+          ['/', 0.38, 1.1, { er: 0.6 }], ['/kiteboarding-lessons/', 0.15, 1.3, { er: 0.66 }], ['/blog/best-kite-spots-tampa-bay/', 0.1, 1.5, { er: 0.41 }],
+          ['/prices/', 0.07, 1.1, { er: 0.68 }], ['/wing-foil-lessons/', 0.05, 1.4, { er: 0.6 }], ['/blog/what-size-kite/', 0.05, 1.2, { er: 0.44 }],
+          ['/book-a-lesson/', 0.04, 1, { er: 0.75 }], ['/gift-cards/', 0.02, 1.8, { er: 0.55 }], ['/kids-lessons/', 0.015, 1.1, { er: 0.62 }], ['/reviews/', 0.01, 1, { er: 0.58 }]], S, Sp,
+          (s, x) => [s, x.er, Math.round(s * x.er * 0.06), Math.round(s * 0.8), 1 - x.er])),
+        devices: report(['deviceCategory'], ['sessions', 'totalUsers', 'engagementRate', 'keyEvents'], split([
+          ['mobile', 0.68, 1.15], ['desktop', 0.29, 1.0], ['tablet', 0.03, 0.9]], S, Sp,
+          (s) => [s, Math.round(s * 0.8), 0.55, Math.round(s * (s > S * 0.5 ? 0.026 : 0.05))])),
+        userTypes: report(['newVsReturning'], ['totalUsers', 'sessions', 'engagementRate', 'keyEvents'], split([
+          ['new', 0.8, 1.15], ['returning', 0.2, 1.05]], S, Sp, (s) => [Math.round(s * 0.97), s, s > S * 0.5 ? 0.53 : 0.72, Math.round(s * (s > S * 0.5 ? 0.025 : 0.07))])),
+        events: report(['eventName'], ['eventCount', 'keyEvents', 'totalUsers'], split([
+          ['page_view', 2.3, 1.15, { k: 0 }], ['session_start', 1, 1.15, { k: 0 }], ['user_engagement', 1.4, 1.15, { k: 0 }], ['scroll', 0.9, 1.1, { k: 0 }],
+          ['click', 0.35, 1.2, { k: 0 }], ['generate_lead', 0.014, 1.3, { k: 1 }], ['click_to_call', 0.011, 1.1, { k: 1 }], ['email_click', 0.006, 0.9, { k: 1 }],
+          ['form_start', 0.03, 1.2, { k: 0 }], ['video_start', 0.05, 1.5, { k: 0 }], ['file_download', 0.004, 1, { k: 0 }]], S, Sp,
+          (s, x) => [s, x.k ? s : 0, Math.round(Math.min(s, S * 0.78) * 0.9)])),
+        countries: report(['country'], ['totalUsers', 'sessions', 'keyEvents'], split([
+          ['United States', 0.86, 1.15], ['Canada', 0.04, 1.4], ['United Kingdom', 0.02, 1.1], ['Germany', 0.015, 1.2], ['Brazil', 0.01, 0.9],
+          ['Mexico', 0.008, 1], ['France', 0.006, 1.3], ['Netherlands', 0.005, 1], ['India', 0.005, 0.8], ['Australia', 0.004, 1]], S * 0.78, Sp * 0.78,
+          (s) => [s, Math.round(s * 1.28), Math.round(s * 0.03)])),
+        cities: report(['city', 'region', 'country'], ['totalUsers', 'sessions', 'keyEvents'], [
+          ['St. Petersburg', 'Florida', 0.19], ['Tampa', 'Florida', 0.14], ['Clearwater', 'Florida', 0.06], ['Orlando', 'Florida', 0.04],
+          ['Largo', 'Florida', 0.025], ['Miami', 'Florida', 0.022], ['Sarasota', 'Florida', 0.02], ['Atlanta', 'Georgia', 0.018],
+          ['New York', 'New York', 0.016], ['Brandon', 'Florida', 0.015], ['Chicago', 'Illinois', 0.012], ['Toronto', 'Ontario', 0.011],
+          ['Pinellas Park', 'Florida', 0.01], ['Jacksonville', 'Florida', 0.009]].map(([c, r, sh]) => ({
+          k: [c, r, r === 'Ontario' ? 'Canada' : 'United States'], cur: [Math.round(S * 0.78 * sh), Math.round(S * sh), Math.round(S * sh * 0.04)] }))),
+        heat: report(['dayOfWeek', 'hour'], ['sessions'], heat)
+      }
+    };
+  }
+
+  // ---------- Events ----------
+  $('gate-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const key = $('gate-key').value.trim();
+    if (!key) return;
+    memKey = key; keyStore.set(key);
+    $('gate-error').textContent = '';
+    load();
+  });
+  $('refresh-btn').addEventListener('click', () => load(true));
+  $('print-btn').addEventListener('click', () => window.print());
+  $('lock-btn').addEventListener('click', () => { memKey = ''; keyStore.clear(); state.web = null; showError(''); showGate(); });
+  $('days').addEventListener('change', (e) => { state.days = +e.target.value; state.showPages = 10; load(); });
+  $('compare').addEventListener('change', (e) => { state.compare = e.target.value; load(); });
+  $('trend-metric').addEventListener('change', (e) => { state.metric = e.target.value; if (state.m) renderTrend(); });
+  const trendEl = $('trend');
+  trendEl.addEventListener('mousemove', trendHover);
+  trendEl.addEventListener('mouseleave', trendLeave);
+  document.addEventListener('click', (e) => {
+    if (e.target.id === 'pages-more') { state.showPages = state.showPages > 10 ? 10 : 25; renderPages(); }
+  });
+  // Hover tooltips for donut slices, share bars and heatmap cells.
+  document.addEventListener('mouseover', (e) => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (t) showTip(t.getAttribute('data-tip'), e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', (e) => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (t) showTip(t.getAttribute('data-tip'), e.clientX, e.clientY);
+  });
+  document.addEventListener('mouseout', (e) => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) hideTip();
+  });
+  let rz;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const s = $('trend').querySelector('svg'); if (s && s._fix) s._fix(); }, 100); });
+
+  // ---------- Start ----------
+  if (DEMO) {
+    $('lock-btn').hidden = true;
+    $('team-link').href = './?demo';
+    $('overview-tab').href = 'marketing.html?demo';
+  }
+  if (!DEMO && !getKey()) showGate();
+  else { $('app').hidden = false; load(); }
+})();
+</script>
+</body>
+</html>
