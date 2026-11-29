@@ -27,13 +27,13 @@
 // ---- Settings --------------------------------------------------------------
 
 /** Access key for the marketing dashboard. Set it, and change it when someone leaves. */
-const MARKETING_KEY = '';
+const MARKETING_KEY = 'connect';
 
 /**
  * ID of the marketing spreadsheet: the long part of its URL between /d/ and
  * /edit. Leave blank when this script is attached to that spreadsheet.
  */
-const MARKETING_SHEET_ID = '';
+const MARKETING_SHEET_ID = 'marketing';
 
 /** Tab names. Each must match the tab at the bottom of the sheet. */
 const ANALYTICS_TAB = 'Monthly Numbers';    // numbers: one row per month (and channel)
