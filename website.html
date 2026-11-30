@@ -275,6 +275,7 @@
   <nav class="page-tabs" aria-label="Marketing pages">
     <a href="marketing.html" id="overview-tab">Overview</a>
     <a href="website.html" aria-current="page">Website analytics</a>
+    <a href="youtube.html" id="yt-tab">YouTube analytics</a>
   </nav>
 
   <div class="banner" id="demo-banner" hidden>
@@ -1275,6 +1276,7 @@
     $('lock-btn').hidden = true;
     $('team-link').href = './?demo';
     $('overview-tab').href = 'marketing.html?demo';
+    $('yt-tab').href = 'youtube.html?demo';
   }
   if (!DEMO && !getKey()) showGate();
   else { $('app').hidden = false; load(); }

@@ -11,6 +11,8 @@
  *     days:    7, 28, 90 or 365 (full days, ending yesterday)
  *     compare: prev (the period before), year (same days last year) or none
  *     fresh=1  skips the 30-minute cache
+ *   GET ...&action=web&report=youtube&days=28
+ *     the YouTube report for youtube.html (see youtube-analytics.gs)
  *   returns { ok, web: { property, days, compare, range, prevRange, generated,
  *     live, reports: { <name>: { dims, metrics, rows: [{ k, cur, prev }] } | { error } } } }
  *
@@ -54,6 +56,11 @@ function webReportDefs_(days) {
 
 /** Called by doGet in marketing-api.gs for action=web. */
 function webAnalytics_(p) {
+  if (p.report === 'youtube') {
+    // YouTube analytics page (youtube-analytics.gs, a separate file in this project).
+    return typeof ytAnalytics_ === 'function' ? ytAnalytics_(p)
+      : { ok: true, yt: { error: 'Add the youtube-analytics.gs file to this Apps Script project.' } };
+  }
   if (typeof AnalyticsData === 'undefined') {
     return { ok: true, web: { error: 'Add the "Google Analytics Data API" service in Apps Script (Services +).' } };
   }
