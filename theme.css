@@ -418,3 +418,18 @@ tbody tr:hover td { background: rgba(79, 216, 255, 0.05); }
   .wa .blist .name small { display: none; }
   .wa .kpi-foot { flex-wrap: wrap; }
 }
+
+/* ---------- YouTube growth plan (marketing.html) ---------- */
+.yt-lead { font-size: 14.5px; line-height: 1.55; margin: 0 0 14px; color: var(--text); }
+.yt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.yt-grid > div {
+  min-width: 0; padding: 12px 14px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line);
+}
+.yt-grid h3 { margin: 0 0 8px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--cyan); }
+.yt-grid ol, .yt-grid ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; }
+.yt-grid li + li { margin-top: 4px; }
+.yt-grid li::marker { color: var(--cyan); }
+.yt-foot { color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
+.yt-foot a { color: var(--cyan); }
+@media (max-width: 760px) { .yt-grid { grid-template-columns: minmax(0, 1fr); } }
