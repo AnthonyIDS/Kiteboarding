@@ -199,6 +199,7 @@
   .pill.jetski { background: var(--orange-soft); color: var(--orange); }
   .pill.repeat { background: var(--purple-soft); color: var(--purple); }
   .pill.complete { background: var(--green-soft); color: var(--green); }
+  .pill.gift { background: var(--warn-soft); color: var(--warn); }
 
   /* Team notes and Jetski Needed */
   .team { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
@@ -557,7 +558,7 @@
       </div>
       <select class="status-filter" id="status-filter" aria-label="Filter by status"><option value="">All statuses</option></select>
       <select class="status-filter" id="client-filter" aria-label="Filter by client type">
-        <option value="">Active clients</option><option value="New">New</option><option value="Repeat">Repeat</option><option value="Complete">Complete</option>
+        <option value="">Active clients</option><option value="New">New</option><option value="Repeat">Repeat</option><option value="Complete">Complete</option><option value="gift">Gift card hours left</option>
       </select>
     </div>
     <div class="lessons-hidden" id="lessons-hidden" hidden></div>
@@ -625,7 +626,7 @@
   const DEMO = params.has('demo') || !API_READY;
 
   const $ = (id) => document.getElementById(id);
-  const state = { data: null, model: null, view: null, selected: null, loading: false, drafts: {}, msgs: {}, saving: {}, clientOpen: {}, book: {}, evEdit: {}, evBusy: null, demoEvents: null, manage: null, addDraft: {}, addSig: '', manageMsg: null, manageBusy: false };
+  const state = { data: null, model: null, view: null, selected: null, loading: false, drafts: {}, msgs: {}, saving: {}, clientOpen: {}, giftEdit: {}, book: {}, evEdit: {}, evBusy: null, demoEvents: null, manage: null, addDraft: {}, addSig: '', manageMsg: null, manageBusy: false };
   let memKey = '';
 
   // ---------- Storage (every call guarded) ----------
@@ -848,6 +849,7 @@
         removed: t.removed === true,
         jetski: t.jetski === true,
         client: t.client === 'Repeat' || t.client === 'Complete' ? t.client : 'New',
+        gift: giftOf(t),
         teamNotes: t.notes ? String(t.notes) : '',
         name: isBlank(name) ? '' : String(name).trim(),
         status: lc.status && !isBlank(r[lc.status]) ? String(r[lc.status]).trim() : '',
@@ -980,6 +982,35 @@
     return '<div class="seg" role="group" aria-label="' + esc('New, repeat or complete client: ' + (l.name || 'this student')) + '">' +
       CLIENT_TYPES.map((t) => '<button type="button" data-client="' + t.toLowerCase() + '" aria-pressed="' + (l.client === t) + '"' + off + '>' + t + '</button>').join('') +
       '</div>';
+  }
+
+  // Gift card hours, saved on Dashboard Notes. total 0 means no gift card.
+  const giftOf = (t) => ({ total: Math.max(0, +t.giftTotal || 0), used: Math.max(0, +t.giftUsed || 0) });
+  const giftLeft = (l) => Math.max(0, l.gift.total - l.gift.used);
+  const fmtHrs = (n) => n + (n === 1 ? ' hr' : ' hrs');
+  const giftPill = (l) => (!l.gift.total ? ''
+    : '<span class="pill gift">' + (giftLeft(l) ? 'Gift card · ' + esc(giftLeft(l)) + ' of ' + esc(fmtHrs(l.gift.total)) + ' left' : 'Gift card used up') + '</span>');
+  // The gift card controls: add one, log hours used, or change it.
+  // key says which box it's in: a request card's id, or "c:" + id under Instructor's clients.
+  function giftHtml(l, off, key) {
+    const g = l.gift;
+    const edit = state.giftEdit[key];
+    if (edit) {
+      return '<form class="gift-form" data-gift-form="set">' +
+        '<label>Hours on card<input class="field gift-num" type="number" name="gift-total" min="0" max="500" step="0.25" value="' + esc(g.total || '') + '"' + off + '></label>' +
+        (g.total ? '<label>Hours used<input class="field gift-num" type="number" name="gift-used" min="0" max="500" step="0.25" value="' + esc(g.used) + '"' + off + '></label>' : '') +
+        '<button class="btn btn-primary" type="submit"' + off + '>Save</button>' +
+        '<button class="btn" type="button" data-gift="cancel"' + off + '>Cancel</button>' +
+        (g.total ? '<button class="btn" type="button" data-gift="remove"' + off + '>Remove</button>' : '') +
+        '</form>';
+    }
+    if (!g.total) return '<div class="gift-form"><button class="btn" type="button" data-gift="edit"' + off + '>Add gift card</button></div>';
+    const left = giftLeft(l);
+    return '<form class="gift-form" data-gift-form="use"><span class="gift-left' + (left ? '' : ' none') + '">' +
+      (left ? esc(left) + ' of ' + esc(fmtHrs(g.total)) + ' left' : 'All ' + esc(fmtHrs(g.total)) + ' used') + '</span>' +
+      (left ? '<input class="field gift-num" type="number" name="gift-use" min="0.25" max="' + esc(left) + '" step="0.25" value="' + esc(Math.min(left, 2)) + '" aria-label="' +
+        esc('Gift card hours used by ' + (l.name || 'this student')) + '"' + off + '><button class="btn btn-primary" type="submit"' + off + '>Log hours used</button>' : '') +
+      '<button class="btn" type="button" data-gift="edit"' + off + '>Edit</button></form>';
   }
 
   // Time of a requested lesson, for sorting (minutes after midnight) and
@@ -1120,9 +1151,12 @@
     const st = $('status-filter').value;
     const ct = $('client-filter').value;
     // "Active clients" (the default) leaves out clients marked Complete.
-    // They show only when the filter is set to Complete.
+    // They show only when the filter is set to Complete. "Gift card hours
+    // left" shows everyone, Complete or not, with gift card hours still to use.
+    const gift = ct === 'gift';
     const pool = ct ? m.lessons : m.lessons.filter(isActive);
-    const list = pool.filter((l) => (!q || l.hay.indexOf(q) >= 0) && (!st || l.status === st) && (!ct || l.client === ct));
+    const list = pool.filter((l) => (!q || l.hay.indexOf(q) >= 0) && (!st || l.status === st) &&
+      (!ct || (gift ? giftLeft(l) > 0 : l.client === ct)));
     const filtered = q || st || ct;
     $('lessons-count').textContent = filtered ? list.length + ' of ' + pool.length : String(pool.length);
     const hidden = ct ? 0 : m.lessons.length - pool.length;
@@ -1135,7 +1169,8 @@
       return;
     }
     if (!list.length) {
-      box.innerHTML = '<div class="empty">' + (filtered ? 'No requests match these filters.' : 'No lesson requests yet.') + '</div>';
+      box.innerHTML = '<div class="empty">' + (gift && !q && !st ? 'No students have gift card hours left. Use “Add gift card” on a student’s card to add one.'
+        : filtered ? 'No requests match these filters.' : 'No lesson requests yet.') + '</div>';
       return;
     }
     box.innerHTML = list.map((l) => {
@@ -1149,7 +1184,7 @@
         when = 'Submitted ' + fmtDay(l.submitted) + ' · ' + fmtTime(l.submitted) + (rel ? ' · ' + rel : '');
       }
       return '<article class="req' + (m.instCol ? ' ' + icClass(l) : '') + '">' +
-        '<div class="req-top"><h3>' + esc(l.name || 'Unnamed request') + '</h3><span class="req-pills">' + repeatPill(l) + jetskiPill(l) +
+        '<div class="req-top"><h3>' + esc(l.name || 'Unnamed request') + '</h3><span class="req-pills">' + giftPill(l) + repeatPill(l) + jetskiPill(l) +
         (l.status ? '<span class="pill ' + tone + '">' + esc(l.status) + '</span>' : '') + '</span></div>' +
         (l.instructor ? '<div>' + instLabel(l) + '</div>' : '') +
         (contact.length ? '<div class="contact">' + contact.join('') + '</div>' : '') +
@@ -1168,7 +1203,7 @@
     const ready = state.model.teamReady;
     const busy = !!state.saving[l.id];
     const off = !ready || busy ? ' disabled' : '';
-    const msg = !ready ? { text: 'To save notes, Jetski Needed, New / Repeat / Complete and instructor changes, update the Apps Script (see the README).' } : state.msgs[l.id];
+    const msg = !ready ? { text: 'To save notes, Jetski Needed, New / Repeat / Complete, instructor changes and gift cards, update the Apps Script (see the README).' } : state.msgs[l.id];
     const label = esc('Jetski Needed for ' + (l.name || 'this student'));
     return '<div class="team" data-id="' + esc(l.id) + '" data-key="' + esc(l.id) + '">' +
       '<div class="team-row"><span class="team-lbl">Jetski Needed</span>' +
@@ -1177,6 +1212,7 @@
       '<button type="button" data-jetski="yes" aria-pressed="' + l.jetski + '"' + off + '>Yes</button></div></div>' +
       '<div class="team-row"><span class="team-lbl">Client</span>' + clientSeg(l, off) + '</div>' +
       (state.model.instCol ? '<div class="team-row"><span class="team-lbl">Instructor</span>' + instSelect(l, off) + '</div>' : '') +
+      '<div class="team-row gift-row"><span class="team-lbl">Gift card</span>' + giftHtml(l, off, l.id) + '</div>' +
       (l.teamNotes ? '<div class="team-notes"><b>Team notes</b>\n' + esc(l.teamNotes) + '</div>' : '') +
       '<form class="note-form">' +
       '<textarea name="note" maxlength="2000" placeholder="Leave a note for the team" aria-label="' + esc('Note about ' + (l.name || 'this student')) + '"' + off + '>' +
@@ -1273,6 +1309,8 @@
         client: patch.client || l.client,
         instructor: 'instructor' in patch ? patch.instructor || 'None' : '',
         removed: 'removed' in patch ? patch.removed : l.removed,
+        giftTotal: 'gift' in patch ? patch.gift : l.gift.total,
+        giftUsed: 'gift' in patch ? (patch.gift ? patch.giftUsed || 0 : 0) : l.gift.used + (patch.giftUse || 0),
         notes: patch.note ? stamp + ' · ' + by + ': ' + patch.note + (l.teamNotes ? '\n' + l.teamNotes : '') : l.teamNotes
       };
     }
@@ -1282,6 +1320,9 @@
     if ('instructor' in patch) q.set('instructor', patch.instructor || 'none');
     if ('removed' in patch) q.set('removed', patch.removed ? 'yes' : 'no');
     if (patch.note) q.set('note', patch.note);
+    if ('gift' in patch) q.set('gift', String(patch.gift));
+    if ('giftUsed' in patch) q.set('giftused', String(patch.giftUsed));
+    if ('giftUse' in patch) q.set('giftuse', String(patch.giftUse));
     const res = await fetch(API_URL.trim() + (API_URL.indexOf('?') >= 0 ? '&' : '?') + q.toString(), { cache: 'no-store' });
     let json;
     try { json = JSON.parse(await res.text()); } catch (e) { throw new Error('Couldn’t save. Check your connection and try again.'); }
@@ -1291,14 +1332,18 @@
       if (patch.client && json.error === 'Nothing to save.') throw new Error(clientUpdateMsg(patch.client));
       if ('instructor' in patch && json.error === 'Nothing to save.') throw new Error(INST_UPDATE_MSG);
       if ('removed' in patch && json.error === 'Nothing to save.') throw new Error(MANAGE_UPDATE_MSG);
+      if (isGift(patch) && json.error === 'Nothing to save.') throw new Error(GIFT_UPDATE_MSG);
       throw new Error(json.error || 'Couldn’t save.');
     }
     if (!json.record) throw new Error('Saving needs the updated Apps Script. See the README.');
     if (patch.client && json.record.client !== patch.client) throw new Error(clientUpdateMsg(patch.client));
     if ('instructor' in patch && !('instructor' in json.record)) throw new Error(INST_UPDATE_MSG);
     if ('removed' in patch && json.record.removed !== patch.removed) throw new Error(MANAGE_UPDATE_MSG);
+    if (isGift(patch) && !('giftTotal' in json.record)) throw new Error(GIFT_UPDATE_MSG);
     return json.record;
   }
+  const isGift = (patch) => 'gift' in patch || 'giftUse' in patch;
+  const GIFT_UPDATE_MSG = 'Saving gift card hours needs the updated Apps Script. See the README.';
   const INST_UPDATE_MSG = 'Changing a client’s instructor needs the updated Apps Script. See the README.';
   const MANAGE_UPDATE_MSG = 'Adding and removing clients needs the updated Apps Script. See the README.';
 
@@ -1329,7 +1374,7 @@
     key = key || id;
     const l = state.model && state.model.byId[id];
     if (!l || state.saving[id]) return;
-    const before = { jetski: l.jetski, client: l.client, teamNotes: l.teamNotes, instructor: l.instructor };
+    const before = { jetski: l.jetski, client: l.client, teamNotes: l.teamNotes, instructor: l.instructor, gift: l.gift };
     if ('jetski' in patch) l.jetski = patch.jetski; // show it right away
     if (patch.client) l.client = patch.client;
     if ('instructor' in patch) setInstructor(l, patch.instructor);
@@ -1345,6 +1390,8 @@
       l.jetski = rec.jetski === true;
       if ('client' in rec) l.client = rec.client === 'Repeat' || rec.client === 'Complete' ? rec.client : 'New';
       if (rec.instructor) setInstructor(l, rec.instructor === 'None' ? '' : rec.instructor);
+      if ('giftTotal' in rec) l.gift = giftOf(rec);
+      if (isGift(patch)) delete state.giftEdit[key];
       l.teamNotes = rec.notes ? String(rec.notes) : '';
       rememberTeam(id, rec);
       if (patch.note) delete state.drafts[key];
@@ -1361,6 +1408,7 @@
       l.jetski = before.jetski;
       l.client = before.client;
       l.teamNotes = before.teamNotes;
+      l.gift = before.gift;
       if ('instructor' in patch) setInstructor(l, before.instructor);
       state.msgs[key] = { text: err.message || 'Couldn’t save.', error: true };
       if (moving || ('instructor' in patch && key.indexOf('c:') === 0)) state.clientsMsg = { text: err.message || 'Couldn’t save.', error: true };
@@ -1874,11 +1922,13 @@
       return '<li class="' + icClass(l) + (isOpen(l.status) ? '' : ' past') + '"><div><strong>' + esc(l.name || 'Unnamed request') + '</strong>' +
         (l.status ? ' <span class="pill ' + statusTone(l.status) + '">' + esc(l.status) + '</span>' : '') +
         (l.client !== 'New' ? ' ' + repeatPill(l) : '') +
+        (l.gift.total ? ' ' + giftPill(l) : '') +
         (l.jetski ? ' ' + jetskiPill(l) : '') +
         (sub ? '<div class="muted">' + esc(sub) + '</div>' : '') +
         (contact.length ? '<div class="contact">' + contact.join('') + '</div>' : '') +
         '<div class="ctype" data-id="' + esc(l.id) + '">Client' + clientSeg(l, !m.teamReady || state.saving[l.id] ? ' disabled' : '') + '</div>' +
         '<div class="ctype" data-id="' + esc(l.id) + '">Instructor' + instSelect(l, !m.teamReady || state.saving[l.id] ? ' disabled' : '') + '</div>' +
+        '<div class="ctype gift-row" data-id="' + esc(l.id) + '">Gift card' + giftHtml(l, !m.teamReady || state.saving[l.id] ? ' disabled' : '', 'c:' + l.id) + '</div>' +
         clientNotesHtml(l) + '</div></li>';
     }).join('') : '<div class="empty">' + (grad
       ? 'No graduated students' + (cur === NO_INST ? ' without an instructor' : ' for ' + esc(cur)) + ' yet. Mark a client Complete to move them here.'
@@ -2167,6 +2217,7 @@
     const idOf = (i) => requestId(rows[i], lc, rows[i].Name, i);
     data.team[idOf(3)] = { jetski: true, notes: 'Yesterday · Brad: Strong wind forecast, he drifts downwind. Bring the jetski.', updated: '', by: 'Brad' };
     data.team[idOf(1)] = { jetski: false, client: 'Repeat', notes: 'Today · Anthony: Called him, Saturday afternoon works.', updated: '', by: 'Anthony' };
+    data.team[idOf(0)] = { giftTotal: 4, giftUsed: 2, notes: 'Today · Anthony: Used 2 hrs of the gift card (2 of 4 hrs left).\nLast week · Anthony: Gift card: 4 hrs.', updated: '', by: 'Anthony' };
     return data;
   }
 
@@ -2222,7 +2273,7 @@
       }
       return;
     }
-    if (clientClick(e)) return;
+    if (clientClick(e) || giftClick(e)) return;
     const btn = e.target.closest('[data-jetski]');
     const id = btn && teamOf(btn);
     if (!id || btn.disabled) return;
@@ -2276,6 +2327,60 @@
     if (want && l.client !== want) updateTeam(id, { client: want }, holder.classList.contains('ctype') ? 'c:' + id : id);
     return true;
   }
+  // Gift card buttons and forms, on a request card or under Instructor's clients.
+  function giftHolder(el) {
+    const holder = el.closest('.team, .ctype');
+    const id = holder && holder.dataset.id;
+    const l = id && state.model && state.model.byId[id];
+    return l ? { l, id, key: holder.classList.contains('ctype') ? 'c:' + id : id } : null;
+  }
+  function giftClick(e) {
+    const btn = e.target.closest('[data-gift]');
+    if (!btn) return false;
+    const h = giftHolder(btn);
+    if (!h || btn.disabled) return true;
+    const act = btn.dataset.gift;
+    if (act === 'edit') state.giftEdit[h.key] = true;
+    if (act === 'cancel') delete state.giftEdit[h.key];
+    if (act === 'remove') {
+      updateTeam(h.id, { gift: 0 }, h.key);
+      return true;
+    }
+    state.msgs[h.key] = null;
+    renderKeepFocus();
+    if (act === 'edit') {
+      const box = Array.prototype.find.call(document.querySelectorAll('.gift-row'), (x) => giftHolder(x) && giftHolder(x).key === h.key);
+      const f = box && box.querySelector('[name="gift-total"]');
+      if (f) f.focus();
+    }
+    return true;
+  }
+  function giftSubmit(e) {
+    const form = e.target;
+    const h = giftHolder(form);
+    if (!h) return;
+    const fail = (text) => { state.msgs[h.key] = { text, error: true }; if (h.key.indexOf('c:') === 0) state.clientOpen[h.id] = true; renderKeepFocus(); };
+    const num = (name) => {
+      const f = form.elements[name];
+      const v = f ? String(f.value).trim() : '';
+      const n = v === '' ? 0 : Number(v);
+      return isFinite(n) && n >= 0 && n <= 500 ? Math.round(n * 4) / 4 : NaN;
+    };
+    if (form.dataset.giftForm === 'use') {
+      const use = num('gift-use');
+      if (!(use > 0)) return fail('Type the hours used, like 2 or 1.5.');
+      if (use > giftLeft(h.l)) return fail('Only ' + fmtHrs(giftLeft(h.l)) + ' left on the gift card.');
+      updateTeam(h.id, { giftUse: use }, h.key);
+      return;
+    }
+    const total = num('gift-total');
+    const used = form.elements['gift-used'] ? num('gift-used') : 0;
+    if (isNaN(total) || isNaN(used)) return fail('Type the hours as a number, like 5 or 1.5.');
+    if (!total && !h.l.gift.total) return fail('Type how many hours the gift card is for.');
+    if (used > total) return fail('Hours used can’t be more than the hours on the card.');
+    updateTeam(h.id, total ? { gift: total, giftUsed: used } : { gift: 0 }, h.key);
+  }
+
   // Instructor dropdown, on a request card or under Instructor's clients.
   function instChange(e) {
     const sel = e.target;
@@ -2290,9 +2395,13 @@
     return true;
   }
   $('clients-list').addEventListener('change', instChange);
-  $('clients-list').addEventListener('click', clientClick);
+  $('clients-list').addEventListener('click', (e) => { if (!clientClick(e)) giftClick(e); });
   $('clients-list').addEventListener('input', noteInput);
-  $('clients-list').addEventListener('submit', (e) => { e.preventDefault(); noteSubmit(e); });
+  $('clients-list').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (e.target.classList.contains('gift-form')) giftSubmit(e);
+    else noteSubmit(e);
+  });
   $('lessons').addEventListener('input', (e) => {
     if (bookField(e)) return;
     noteInput(e);
@@ -2302,6 +2411,7 @@
     const id = teamOf(e.target);
     if (!id) return;
     if (e.target.classList.contains('book-form')) { bookLesson(id); return; }
+    if (e.target.classList.contains('gift-form')) { giftSubmit(e); return; }
     noteSubmit(e);
   });
   $('lessons-q').addEventListener('input', () => state.model && renderLessons());

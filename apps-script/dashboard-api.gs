@@ -10,11 +10,14 @@
  * switch and instructor changes are saved on a separate tab, "Dashboard
  * Notes", which the script creates the first time someone saves. One row per
  * student: Request ID, Student, Jetski Needed, Notes, Updated, Updated By,
- * Client Type, Instructor, Removed. Newest notes are at the top of the Notes
+ * Client Type, Instructor, Removed, Gift Card Hours, Gift Card Used. Newest
+ * notes are at the top of the Notes
  * cell. "Remove client" only sets Removed to Yes, which hides the client on
  * the dashboard; the row on Lesson Requests stays, so it can be restored.
  * An Instructor set there takes the place of the one on Lesson Requests in
- * the dashboard ("None" means no instructor yet).
+ * the dashboard ("None" means no instructor yet). Gift Card Hours is how many
+ * hours the student's gift card is for, and Gift Card Used how many of those
+ * hours they've had; every change also leaves a line in the notes.
  *
  * Apps Script files share one global scope. Apart from doGet,
  * checkDashboard and the settings below, every global here starts with
@@ -23,9 +26,10 @@
  *
  * GET <exec url>?key=DASHBOARD_KEY returns
  *   { ok, updated, lessons: { headers: [...], rows: [{ header: value }] },
- *     team: { <request id>: { jetski, client, instructor, notes, updated, by } } }
+ *     team: { <request id>: { jetski, client, instructor, giftTotal, giftUsed, notes, updated, by } } }
  * GET ...&action=save&id=...&student=...&by=...[&jetski=yes|no][&client=new|repeat|complete]
  *       [&instructor=<name>|none][&removed=yes|no][&note=...]
+ *       [&gift=<hours on the card, 0 removes it>][&giftused=<hours used>][&giftuse=<hours to add to used>]
  *   saves to Dashboard Notes and returns { ok, id, record }
  * GET ...&action=add&by=...&fields=<JSON { header: value }>[&stamp=<header>]
  *   adds one client as a new row at the bottom of Lesson Requests. Only
@@ -73,7 +77,8 @@ const DASH_CALENDARS = {
 const DASH_LESSONS_TAB = 'Lesson Requests';
 const DASH_NOTES_TAB = 'Dashboard Notes';
 // New columns go last so tabs made before them keep their columns.
-const DASH_NOTES_HEADERS = ['Request ID', 'Student', 'Jetski Needed', 'Notes', 'Updated', 'Updated By', 'Client Type', 'Instructor', 'Removed'];
+const DASH_NOTES_HEADERS = ['Request ID', 'Student', 'Jetski Needed', 'Notes', 'Updated', 'Updated By', 'Client Type', 'Instructor', 'Removed', 'Gift Card Hours', 'Gift Card Used'];
+const DASH_GIFT_MAX = 500;       // most hours a gift card can hold
 const DASH_NOTE_MAX = 2000;     // longest single note
 const DASH_CELL_MAX = 45000;    // Sheets cells hold 50,000 characters
 const DASH_TAG = 'kspDashboard'; // event tag: the request id it was booked for
@@ -223,7 +228,7 @@ function dashCell_(value, displayValue, tz) {
 
 // ---- Team notes and Jetski Needed (the "Dashboard Notes" tab) ------------
 
-/** { <request id>: { jetski: true|false|null, client: 'New'|'Repeat'|'Complete'|'', instructor: name|'None'|'', removed: true|false, notes, updated, by } } */
+/** { <request id>: { jetski: true|false|null, client: 'New'|'Repeat'|'Complete'|'', instructor: name|'None'|'', removed: true|false, giftTotal: hours|0, giftUsed: hours, notes, updated, by } } */
 function dashReadTeam_(ss) {
   const out = {};
   const sheet = ss.getSheetByName(DASH_NOTES_TAB);
@@ -232,12 +237,20 @@ function dashReadTeam_(ss) {
   values.forEach(function (r) {
     const id = String(r[0]).trim();
     if (!id) return;
-    out[id] = { jetski: dashYesNo_(r[2]), client: dashClientType_(r[6]), instructor: dashInstructorName_(r[7]), removed: dashYesNo_(r[8]) === true, notes: r[3], updated: r[4], by: r[5] };
+    out[id] = dashRecord_(r);
   });
   return out;
 }
 
-/** Saves one student's Jetski setting, New / Repeat / Complete, instructor, removed, and/or a new note. */
+/** One Dashboard Notes row (display values) as the dashboard reads it. */
+function dashRecord_(r) {
+  return {
+    jetski: dashYesNo_(r[2]), client: dashClientType_(r[6]), instructor: dashInstructorName_(r[7]), removed: dashYesNo_(r[8]) === true,
+    giftTotal: dashHours_(r[9]) || 0, giftUsed: dashHours_(r[10]) || 0, notes: r[3], updated: r[4], by: r[5]
+  };
+}
+
+/** Saves one student's Jetski setting, New / Repeat / Complete, instructor, removed, gift card hours, and/or a new note. */
 function dashSave_(ss, tz, p) {
   const id = dashClean_(p.id, 300);
   if (!id) return { ok: false, error: 'Missing request id.' };
@@ -248,7 +261,15 @@ function dashSave_(ss, tz, p) {
   const client = dashClientType_(p.client);
   const instructor = p.instructor === undefined ? '' : dashInstructorName_(p.instructor) || 'None';
   const removed = p.removed === undefined ? null : dashYesNo_(p.removed);
-  if (!note && jetski === null && !client && !instructor && removed === null) return { ok: false, error: 'Nothing to save.' };
+  const giftTotal = p.gift === undefined ? null : dashHours_(p.gift);
+  const giftUsed = p.giftused === undefined ? null : dashHours_(p.giftused);
+  const giftUse = p.giftuse === undefined ? null : dashHours_(p.giftuse);
+  if ((p.gift !== undefined && giftTotal === null) || (p.giftused !== undefined && giftUsed === null) ||
+      (p.giftuse !== undefined && !giftUse)) {
+    return { ok: false, error: 'Type the gift card hours as a number, like 2 or 1.5.' };
+  }
+  const gift = giftTotal !== null || giftUsed !== null || giftUse !== null;
+  if (!note && jetski === null && !client && !instructor && removed === null && !gift) return { ok: false, error: 'Nothing to save.' };
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -260,8 +281,8 @@ function dashSave_(ss, tz, p) {
       sheet.setFrozenRows(1);
       sheet.setColumnWidth(4, 420);
     }
-    // A tab made before Client Type, Instructor or Removed existed gets those headers added.
-    [7, 8, 9].forEach(function (col) {
+    // A tab made before Client Type, Instructor, Removed or the gift card columns existed gets those headers added.
+    [7, 8, 9, 10, 11].forEach(function (col) {
       const head = sheet.getRange(1, col);
       if (!String(head.getDisplayValue()).trim()) head.setValue(DASH_NOTES_HEADERS[col - 1]).setFontWeight('bold');
     });
@@ -272,7 +293,7 @@ function dashSave_(ss, tz, p) {
       if (String(ids[i][0]).trim() === id) { rowNum = i + 2; break; }
     }
     const range = rowNum ? sheet.getRange(rowNum, 1, 1, DASH_NOTES_HEADERS.length) : null;
-    const row = range ? range.getDisplayValues()[0] : [id, '', '', '', '', '', '', '', ''];
+    const row = range ? range.getDisplayValues()[0] : DASH_NOTES_HEADERS.map(function (h, i) { return i ? '' : id; });
 
     const stamp = Utilities.formatDate(new Date(), tz, 'MMM d, h:mm a');
     const student = dashClean_(p.student, 120);
@@ -289,6 +310,28 @@ function dashSave_(ss, tz, p) {
       lines.push(removed ? 'Removed from the dashboard.' : 'Restored to the dashboard.');
     }
     if (removed !== null) row[8] = removed ? 'Yes' : '';
+    if (gift) {
+      const had = dashHours_(row[9]) || 0;
+      const total = giftTotal !== null ? giftTotal : had;
+      let used = giftUsed !== null ? giftUsed : (dashHours_(row[10]) || 0);
+      if (giftUse !== null) {
+        if (!total) return { ok: false, error: 'Add the gift card first.' };
+        const left = total - used;
+        if (giftUse > left) return { ok: false, error: 'Only ' + dashHoursLabel_(left) + ' left on the gift card.' };
+        used += giftUse;
+        lines.push('Used ' + dashHoursLabel_(giftUse) + ' of the gift card (' + (total - used) + ' of ' + dashHoursLabel_(total) + ' left).');
+      } else if (!total) {
+        if (had) lines.push('Gift card removed.');
+        used = 0;
+      } else {
+        if (used > total) return { ok: false, error: 'Hours used can\'t be more than the hours on the card.' };
+        if (total !== had || used !== (dashHours_(row[10]) || 0)) {
+          lines.push('Gift card: ' + dashHoursLabel_(total) + (used ? ', ' + dashHoursLabel_(used) + ' used' : '') + '.');
+        }
+      }
+      row[9] = total ? total : '';
+      row[10] = total ? used : '';
+    }
     if (note) lines.unshift(note);
     if (lines.length) {
       let notes = lines.map(function (x) { return stamp + ' · ' + by + ': ' + x; }).join('\n') + (row[3] ? '\n' + row[3] : '');
@@ -301,7 +344,10 @@ function dashSave_(ss, tz, p) {
     const target = range || sheet.getRange(last + 1, 1, 1, DASH_NOTES_HEADERS.length);
     target.setValues([row.map(function (v) { return v instanceof Date ? v : dashText_(v); })]).setWrap(true);
     target.getCell(1, 5).setNumberFormat('mmm d, h:mm am/pm');
-    return { ok: true, id: id, record: { jetski: dashYesNo_(row[2]), client: dashClientType_(row[6]), instructor: dashInstructorName_(row[7]), removed: dashYesNo_(row[8]) === true, notes: row[3], updated: stamp, by: by } };
+    const record = dashRecord_(row.map(function (v) { return v instanceof Date ? '' : String(v); }));
+    record.updated = stamp;
+    record.by = by;
+    return { ok: true, id: id, record: record };
   } finally {
     lock.releaseLock();
   }
@@ -526,6 +572,19 @@ function dashClientType_(v) {
 function dashInstructorName_(v) {
   const s = dashClean_(v, 60).replace(/\s+/g, ' ');
   return /^(none|no instructor( yet)?)$/i.test(s) ? 'None' : s;
+}
+
+/** Hours as a number rounded to the quarter hour (0 to DASH_GIFT_MAX), or null if it isn't one. */
+function dashHours_(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return 0;
+  const n = Number(s);
+  if (!isFinite(n) || n < 0 || n > DASH_GIFT_MAX) return null;
+  return Math.round(n * 4) / 4;
+}
+
+function dashHoursLabel_(n) {
+  return n + (n === 1 ? ' hr' : ' hrs');
 }
 
 function dashYesNo_(v) {
