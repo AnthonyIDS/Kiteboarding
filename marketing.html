@@ -380,6 +380,7 @@
   <nav class="page-tabs" aria-label="Marketing pages">
     <a href="marketing.html" aria-current="page">Overview</a>
     <a href="website.html" id="web-tab">Website analytics</a>
+    <a href="youtube.html" id="yt-tab">YouTube analytics</a>
   </nav>
 
   <div class="banner" id="demo-banner" hidden>
@@ -436,6 +437,7 @@
           </ol>
         </div>
       </div>
+      <p class="yt-foot"><a class="yt-live" id="yt-live" href="youtube.html">Track this plan live on the YouTube analytics tab &rarr;</a></p>
       <p class="yt-foot">Full analysis: <a href="https://claude.ai/artifact/LjKrc3KDmUrq1CyVWzgtwR" target="_blank" rel="noopener">YouTube Growth Analysis</a> &middot; <a href="https://www.youtube.com/@KiteboardingStPetersburg" target="_blank" rel="noopener">Channel</a></p>
     </div>
   </section>
@@ -1299,6 +1301,8 @@
     $('lock-btn').hidden = true; // nothing to lock in demo mode
     $('team-link').href = './?demo';
     $('web-tab').href = 'website.html?demo';
+    $('yt-tab').href = 'youtube.html?demo';
+    $('yt-live').href = 'youtube.html?demo';
   }
   if (!DEMO && !getKey()) showGate();
   else { $('app').hidden = false; load(); }

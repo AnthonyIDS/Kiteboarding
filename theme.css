@@ -433,3 +433,95 @@ tbody tr:hover td { background: rgba(79, 216, 255, 0.05); }
 .yt-foot { color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
 .yt-foot a { color: var(--cyan); }
 @media (max-width: 760px) { .yt-grid { grid-template-columns: minmax(0, 1fr); } }
+.yt-foot a.yt-live { font-weight: 700; font-size: 13.5px; }
+
+/* ---------- YouTube analytics page (youtube.html, body.wa.ya) ---------- */
+.ya-chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 4px; border-radius: 999px;
+  border: 1px solid rgba(255, 78, 78, 0.35); background: rgba(255, 78, 78, 0.08); color: var(--text); font-size: 13px; font-weight: 500;
+}
+.ya-chip:hover { text-decoration: none; border-color: rgba(255, 78, 78, 0.6); }
+.ya-chip img { width: 24px; height: 24px; border-radius: 50%; }
+.ya-chip .yt-dot { width: 24px; height: 24px; border-radius: 50%; background: #ff3d3d; box-shadow: 0 0 12px rgba(255, 61, 61, 0.5); position: relative; }
+.ya-chip .yt-dot::after { content: ""; position: absolute; left: 9px; top: 7px; border-left: 8px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.ya-chip b { font-weight: 700; margin-right: 2px; }
+.ya .kpi-sub { margin-top: 4px; }
+
+/* Growth plan scorecard */
+.ya-plan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.ya-meter { padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); min-width: 0; }
+.ya-meter .lbl { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.ya-meter .num { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.ya-meter .num small { font-size: 14px; color: var(--muted); font-weight: 600; }
+.ya-meter .track { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); margin: 8px 0 6px; overflow: hidden; }
+.ya-meter .track i { display: block; height: 100%; border-radius: 4px; background: var(--danger); }
+.ya-meter.mid .track i { background: var(--gold); }
+.ya-meter.ok .track i { background: var(--ok); box-shadow: 0 0 10px rgba(74, 222, 128, 0.4); }
+.ya-meter .note { color: var(--muted); font-size: 12px; }
+.ya-meter .note .up { color: var(--ok); }
+.ya-h3 { margin: 0 0 10px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--cyan); }
+.ya .ya-plan-two { gap: 24px; }
+.ya-pillars { list-style: none; margin: 0; padding: 0; }
+.ya-pillars li { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) 76px; gap: 12px; align-items: center; padding: 5px 0; }
+.ya-pillars .name { font-weight: 500; overflow-wrap: anywhere; }
+.ya-pillars .track { position: relative; height: 12px; border-radius: 0 4px 4px 0; background: rgba(255, 255, 255, 0.04); }
+.ya-pillars .track i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--grad); }
+.ya-pillars .track i.other { background: #64748b; }
+.ya-pillars .tgt { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--gold); border-radius: 1px; box-shadow: 0 0 6px rgba(242, 181, 44, 0.6); }
+.ya-pillars .val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ya-pillars .val small { color: var(--muted); font-weight: 500; }
+.ya .sw.ya-tgt-sw { width: 3px; height: 12px; background: var(--gold); border-radius: 1px; }
+.ya-weeks { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; height: 150px; align-items: end; }
+.ya-weeks .wk { display: flex; flex-direction: column; align-items: stretch; height: 100%; justify-content: flex-end; }
+.ya-weeks .stack { height: calc(100% - 18px); display: flex; flex-direction: column-reverse; justify-content: flex-start; border-radius: 4px 4px 0 0; background: rgba(255, 255, 255, 0.03); overflow: hidden; }
+.ya-weeks .stack i { display: block; width: 100%; }
+.ya-weeks .stack i.l { background: var(--s1); }
+.ya-weeks .stack i.s { background: var(--s4); }
+.ya-weeks .wk span { height: 18px; line-height: 18px; font-size: 11px; color: var(--muted); text-align: center; white-space: nowrap; }
+.ya-weeks .goal { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--gold); pointer-events: none; }
+.ya-weeks .goal span { position: absolute; right: 0; top: -17px; font-size: 11px; color: var(--gold); font-weight: 600; }
+
+/* Video tables with thumbnails */
+.ya td.vid { display: flex; gap: 12px; align-items: center; white-space: normal; min-width: 320px; max-width: 520px; }
+.ya td.vid img { flex: none; width: 96px; height: 54px; object-fit: cover; border-radius: 6px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); display: block; }
+.ya td.vid img.short { width: 54px; margin: 0 21px; object-position: center; }
+.ya td.vid b { display: block; font-weight: 600; color: var(--text); overflow-wrap: anywhere; line-height: 1.35; }
+.ya td.vid a:hover { text-decoration: none; }
+.ya td.vid a:hover b { color: var(--cyan); }
+.ya td.vid small { display: block; color: var(--muted); margin-top: 2px; }
+.ya td.vid .pill { padding: 0 7px; font-size: 11px; }
+.ya td.ya-term { white-space: normal; overflow-wrap: anywhere; font-weight: 500; }
+
+/* Retention */
+.ya-ret-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.ya-ret-stats > div { padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); min-width: 110px; }
+.ya-ret-stats span { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+.ya-ret-stats b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ya-ret-stats .wide b { font-size: 15px; }
+.ya-ret-stats .wide a { font-size: 12.5px; margin-left: 6px; color: var(--cyan); }
+.ya .lc .ref { stroke: var(--gold); stroke-width: 1; stroke-dasharray: 4 4; }
+.ya #ret-video { max-width: min(420px, 100%); }
+
+/* Age and gender */
+.ya-demo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+.ya-demo .split { grid-template-columns: minmax(0, 1fr); }
+.ya .blist .track.ya-stack { display: flex; }
+.ya .blist .track.ya-stack i { border-radius: 0; }
+.ya .blist .track.ya-stack i:last-child { border-radius: 0 4px 4px 0; }
+
+@media (max-width: 960px) {
+  .ya-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ya-demo { grid-template-columns: minmax(0, 1fr); }
+  .ya-demo .split { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ya-chip { order: 3; }
+  .ya-plan { gap: 8px; }
+  .ya-meter .num { font-size: 20px; }
+  .ya-pillars li { grid-template-columns: minmax(90px, 120px) minmax(0, 1fr) 64px; gap: 8px; font-size: 13px; }
+  .ya td.vid { min-width: 260px; }
+  .ya td.vid img { width: 72px; height: 40px; }
+  .ya td.vid img.short { width: 40px; margin: 0 16px; }
+  .ya-weeks { gap: 3px; }
+  .ya-weeks .wk span { font-size: 9.5px; }
+}

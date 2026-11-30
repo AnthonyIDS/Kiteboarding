@@ -12,7 +12,9 @@ Google Sheet ("Lesson Requests" tab) ──► Apps Script web app (JSON) ──
 - **`marketing.html`** is the marketing dashboard (see [Marketing dashboard](#marketing-dashboard)). It has its own script, [`apps-script/marketing-api.gs`](apps-script/marketing-api.gs), which lives in the marketing spreadsheet, with its own web app URL and access key.
 - **`website.html`** is the website analytics report (see [Website analytics page](#website-analytics-page)), opened from the **Website analytics** tab on the marketing page. Its numbers come from Google Analytics through [`apps-script/website-analytics.gs`](apps-script/website-analytics.gs), a file in the same marketing script.
 
-To preview with sample data, open `index.html?demo`, `marketing.html?demo` or `website.html?demo`.
+- **`youtube.html`** is the YouTube analytics report (see [YouTube analytics page](#youtube-analytics-page)), opened from the **YouTube analytics** tab on the marketing page. Its numbers come from YouTube Analytics through [`apps-script/youtube-analytics.gs`](apps-script/youtube-analytics.gs), a file in the same marketing script.
+
+To preview with sample data, open `index.html?demo`, `marketing.html?demo`, `website.html?demo` or `youtube.html?demo`.
 
 ## Setup
 
@@ -164,6 +166,42 @@ This adds one file to the marketing spreadsheet's Apps Script and updates one. I
 8. Open the marketing page, click **Website analytics**, and press **Refresh**.
 
 **Leads:** the lead numbers count Google Analytics *key events*. If the page says there are none, open Google Analytics → **Admin → Events** and switch on **Mark as key event** for the actions that matter (for example the booking form or a phone click).
+
+## YouTube analytics page
+
+`youtube.html` is a YouTube report for the channel, built the same way as the website report. Open it from the **YouTube analytics** tab at the top of the marketing page (same marketing key). Pick a period (7, 28 or 90 days, or 12 months) and whether to compare with the period before. Sections:
+
+1. **Executive summary**: plain-English takeaways (views and subscribers vs last period, top video, Shorts vs long videos, top search terms, upload pace, retention, Florida share).
+2. **Key numbers**: views, watch hours, average view duration, average % viewed, net subscribers, views per new subscriber, likes/comments/shares and total subscribers, each with its change and a small trend line.
+3. **Growth plan scorecard**: checks the YouTube growth plan on the Overview tab: long videos and Shorts in the last 28 days against the plan (1 long + 3 Shorts a week), average views of recent long videos against the 2,500 target, views per new subscriber against the 1-per-315 baseline, the content pillar mix of the last 90 days against 40/25/20/15 (guessed from titles), and uploads per week.
+4. **Channel over time**: views, watch hours or subscribers by day (or month), against the period before.
+5. **Content**: Shorts vs long videos, top videos with thumbnails, the latest uploads (with views per day, so new and old videos compare fairly), and audience retention for the most-watched long videos, including the biggest drop-off point with a link to that moment.
+6. **Discovery**: traffic sources, the YouTube search terms people typed, and the websites sending viewers.
+7. **Audience**: subscribers vs non-subscribers, devices, age and gender, countries and US states (Florida highlighted).
+
+**Print / PDF** saves the whole report. Until the setup below is done, the page shows clearly labeled sample numbers. To preview it any time, open `youtube.html?demo`.
+
+**How the numbers get there:** YouTube only shares a channel's analytics with the Google account that owns the channel, and the channel is on a different account from the one the marketing web app runs as. So the channel's account builds the report every morning (around 7 am) and saves it inside the script, and the page shows that saved copy. YouTube's own numbers run about two days behind.
+
+### Set up the YouTube analytics script
+
+You don't need to touch the `marketing-api` file (your key stays as it is), and you don't need to add any services: **YouTube** and **YouTubeAnalytics** are already there from the YouTube sync. Don't add them again.
+
+**Part 1, signed in as your usual account** (the one that deploys the marketing web app):
+
+1. Open the **2025/ 26 KSP - Marketing** spreadsheet and click **Extensions → Apps Script**.
+2. Click **+** next to **Files**, pick **Script**, and name it `youtube-analytics`.
+3. Open [`apps-script/youtube-analytics.gs`](apps-script/youtube-analytics.gs) on GitHub, click **Copy raw file**, paste it into the new file (replacing the empty `myFunction`), and click **Save**.
+4. Open the existing **website-analytics** file. Select everything (**Ctrl+A** / **Cmd+A**), paste the new [`apps-script/website-analytics.gs`](apps-script/website-analytics.gs) over it, and click **Save**. (This file has no key in it, so nothing needs to be typed back.)
+5. Click **Deploy → Manage deployments**, click the pencil (edit), set **Version** to **New version**, and click **Deploy**. The URL stays the same.
+
+**Part 2, signed in as the Google account that owns the YouTube channel** (the same one you used for `setupYouTubeSync`):
+
+6. Open the marketing spreadsheet as that account and click **Extensions → Apps Script**. (A private/incognito window or a second Chrome profile makes this easy.)
+7. Pick **setupYouTubeReport** in the toolbar and click **Run**. Allow access when Google asks. It takes about a minute. The **Execution log** shows the channel name and ends with **Saved.**
+8. Open the marketing page, click **YouTube analytics**, and press **Refresh**.
+
+That's it: it rebuilds itself every morning. If the log ever says a report had a problem, the rest of the page still works and that one panel says what went wrong.
 
 ## Updating the script (after a change to `dashboard-api.gs`)
 
