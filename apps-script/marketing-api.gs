@@ -27,7 +27,7 @@
 // ---- Settings --------------------------------------------------------------
 
 /** Access key for the marketing dashboard. Set it, and change it when someone leaves. */
-const MARKETING_KEY = '';
+const MARKETING_KEY = 'connect';
 
 /**
  * ID of the marketing spreadsheet: the long part of its URL between /d/ and
