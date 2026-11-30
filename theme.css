@@ -525,3 +525,14 @@ tbody tr:hover td { background: rgba(79, 216, 255, 0.05); }
   .ya-weeks { gap: 3px; }
   .ya-weeks .wk span { font-size: 9.5px; }
 }
+
+/* ---------- Gift card hours (request cards and Instructor's clients) ---------- */
+.pill.gift { border-color: rgba(242, 181, 44, 0.4); }
+.gift-row { flex-wrap: wrap; }
+.gift-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.ctype.gift-row .gift-form { justify-content: flex-start; }
+.gift-form label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.gift-form .btn { height: 30px; padding: 0 12px; font-size: 13px; }
+.gift-num { width: 76px; height: 30px; padding: 0 8px; font-size: 13px; }
+.gift-left { font-weight: 600; font-size: 13.5px; color: var(--gold); }
+.gift-left.none { color: var(--muted); }
